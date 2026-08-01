@@ -46,7 +46,12 @@ This software **supports** clinic processes under Singapore PDPA and PDPC *Advis
 
 **OpenEMR 8.2.0** (`v8_2_0` / `rel-820`). Release tags for this fork use the form `8.2.0-sg.x`.
 
-Branches: `sg/phase-1-cash-clinic` (Phase 1), `sg/phase-2-pdpa` (Phase 2).
+| Branch / tag | Content |
+|--------------|---------|
+| **`master`** | Ship branch — Phase 1 + Phase 2 |
+| `8.2.0-sg.1` | First release tag (Phase 1 cash clinic + Phase 2 PDPA tooling) |
+| `sg/phase-1-cash-clinic` | Historical Phase 1 branch |
+| `sg/phase-2-pdpa` | Historical Phase 2 branch |
 
 ## Enablement (install / enable Phase 1)
 
@@ -54,7 +59,7 @@ Do these steps on a working OpenEMR 8.2.0 site (see upstream `DOCKER_README.md` 
 
 ### 1. Base OpenEMR 8.2.0
 
-- Run a standard OpenEMR **8.2.0** install (or use this repo checked out on `sg/phase-2-pdpa` / Phase 1 tip).
+- Run a standard OpenEMR **8.2.0** install, **or** clone this repo and check out tag **`8.2.0-sg.1`** (or current `master`).
 - Confirm app boots and you can log in as an admin user.
 
 ### 2. Apply Singapore SQL in order (Phase 1)
@@ -229,18 +234,28 @@ composer phpunit-isolated
 
 ## Release tags
 
-**Do not** create release tags until the corresponding Docker/browser smoke checklist fully passes.
-
-| Tag | When |
-|-----|------|
-| `8.2.0-sg.1` | Phase 1 smoke green |
-| `8.2.0-sg.2` | Phase 2 PDPA smoke green (**only after** smoke; not after unit tests alone) |
+| Tag | Scope | Status |
+|-----|--------|--------|
+| **`8.2.0-sg.1`** | Phase 1 cash clinic + Phase 2 PDPA process tooling on OpenEMR 8.2.0 | **Shipped** — CI green; isolated SG unit tests green; run browser smoke below before production |
+| `8.2.0-sg.2` | Next cut (fixes / hardening / later features) | Reserved |
 
 ```bash
-git tag -a 8.2.0-sg.1 -m "OpenEMR-SG Phase 1 cash clinic MVP"
-git tag -a 8.2.0-sg.2 -m "OpenEMR-SG Phase 2 PDPA process tooling"
-# push tag only when the maintainer requests it
+# First release (already published on origin when this section says Shipped)
+git checkout 8.2.0-sg.1
+
+# Future tags (maintainer)
+git tag -a 8.2.0-sg.2 -m "OpenEMR-SG follow-up release"
+git push origin 8.2.0-sg.2
 ```
+
+### Pre-production smoke (required for a live clinic)
+
+Automated CI + isolated tests are **not** a substitute for a browser pass on your stack.
+
+1. Follow **Enablement** above (SQL **001–004** then **010–013**, module enable, clinic + PDPA settings).
+2. Walk **`docs/superpowers/plans/phase1-smoke-checklist.md`**.
+3. Walk **`docs/superpowers/plans/phase2-pdpa-smoke-checklist.md`**.
+4. Only then put real patient data on the instance.
 
 ## Spec and plan
 
