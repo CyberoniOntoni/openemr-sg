@@ -7,7 +7,7 @@
 # connection.
 
 x-includes:
-  node-version: "22"
+  node-version: "24"
   redis-sentinel-template: "compose-shared-redis-sentinel/docker-compose.yml"
   selenium-template: "compose-shared-selenium/docker-compose.yml"
   webserver-template: "compose-shared-apache.yml"
