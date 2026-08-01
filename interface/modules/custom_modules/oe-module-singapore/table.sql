@@ -1,13 +1,22 @@
 -- oe-module-singapore: schema is maintained under project-root sql/sg/
 -- Apply in order on install (or manually once per site):
+--
+-- Phase 1 (cash clinic identity + billing):
 --   sql/sg/001_sg_patient_identity.sql
 --   sql/sg/002_sg_billing_config_receipts.sql
 --   sql/sg/003_sg_lists_fee_items.sql
 --   sql/sg/004_sg_indexes_search.sql
+--
+-- Phase 2 (PDPA process tooling) — apply after 001–004:
 --   sql/sg/010_pdpa_policy_consent.sql
+--   sql/sg/011_pdpa_access_requests.sql
+--   sql/sg/012_pdpa_export_retention.sql
+--   sql/sg/013_pdpa_breach.sql
 --
 -- After SQL: optionally call OpenEMR\Singapore\Setup\Defaults::applyGlobals()
 -- for SGD-related Admin → Globals (currency symbol, decimals, Asia/Singapore).
+-- Configure an active PDPA policy (Admin → Singapore clinic → PDPA policy)
+-- before capturing patient consent.
 --
 -- This file is intentionally minimal so the Module Manager install does not
 -- double-apply non-idempotent ALTER/CREATE INDEX statements. Prefer running
