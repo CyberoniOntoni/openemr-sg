@@ -129,9 +129,24 @@ class Bootstrap
         $pdpaSettings->acl_req = ['admin', 'super'];
         $pdpaSettings->global_req = [];
 
+        $pdpaRequests = new \stdClass();
+        $pdpaRequests->requirement = 0;
+        $pdpaRequests->target = 'adm0';
+        $pdpaRequests->menu_id = 'sgpdpa_requests0';
+        $pdpaRequests->label = xlt('PDPA requests');
+        $pdpaRequests->url = $modulePublic . '/pdpa_requests.php';
+        $pdpaRequests->children = [];
+        // patients/med OR admin/super (page enforces the same)
+        $pdpaRequests->acl_req = [
+            ['patients', 'med'],
+            ['admin', 'super'],
+        ];
+        $pdpaRequests->global_req = [];
+
         $parent->children[] = $clinicSettings;
         $parent->children[] = $pdpaPolicy;
         $parent->children[] = $pdpaSettings;
+        $parent->children[] = $pdpaRequests;
 
         foreach ($menu as $item) {
             if (($item->menu_id ?? '') === 'admimg' || ($item->label ?? '') === 'Admin') {
