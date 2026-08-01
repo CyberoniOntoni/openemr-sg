@@ -1,7 +1,12 @@
 -- oe-module-singapore: schema is maintained under project-root sql/sg/
 -- Apply in order on install (or manually once per site):
 --   sql/sg/001_sg_patient_identity.sql
+--   sql/sg/002_sg_billing_config_receipts.sql
+--   sql/sg/003_sg_lists_fee_items.sql
 --   sql/sg/004_sg_indexes_search.sql
+--
+-- After SQL: optionally call OpenEMR\Singapore\Setup\Defaults::applyGlobals()
+-- for SGD-related Admin → Globals (currency symbol, decimals, Asia/Singapore).
 --
 -- This file is intentionally minimal so the Module Manager install does not
 -- double-apply non-idempotent ALTER/CREATE INDEX statements. Prefer running
