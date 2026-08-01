@@ -42,6 +42,21 @@ class PatientSearchTest extends TestCase
         $w = PatientSearch::buildWhere('91234567');
         $this->assertStringContainsString('phone_cell', $w['where']);
         $this->assertStringContainsString('phone_home', $w['where']);
+        $this->assertStringContainsString('phone_biz', $w['where']);
+        // Formatted storage (spaces/dashes/+65) via REPLACE + country-code variants
+        $this->assertStringContainsString('REPLACE', $w['where']);
+        $this->assertContains('%91234567%', $w['binds']);
+        $this->assertContains('%6591234567%', $w['binds']);
+        // 3 phone columns × 4 patterns each
+        $this->assertCount(12, $w['binds']);
+    }
+
+    public function testBuildWherePhoneFromInternationalInput(): void
+    {
+        $w = PatientSearch::buildWhere('+65 9123 4567');
+        $this->assertStringContainsString('phone_cell', $w['where']);
+        $this->assertContains('%91234567%', $w['binds']);
+        $this->assertCount(12, $w['binds']);
     }
 
     public function testBuildWhereNameFallback(): void

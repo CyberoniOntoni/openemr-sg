@@ -54,10 +54,26 @@ final class PatientSearch
             ];
         }
         if ($c['type'] === 'phone') {
+            // Normalized local digits (e.g. 91234567). Also match formatted storage
+            // such as "+65 9123 4567" via separator-stripped column expressions.
             $like = '%' . $c['value'] . '%';
+            $likeWithCc = '%65' . $c['value'] . '%';
+            $parts = [];
+            $binds = [];
+            foreach (['phone_cell', 'phone_home', 'phone_biz'] as $col) {
+                $stripped = "REPLACE(REPLACE(REPLACE({$col}, ' ', ''), '-', ''), '+', '')";
+                $parts[] = "{$col} LIKE ?";
+                $binds[] = $like;
+                $parts[] = "{$col} LIKE ?";
+                $binds[] = $likeWithCc;
+                $parts[] = "{$stripped} LIKE ?";
+                $binds[] = $like;
+                $parts[] = "{$stripped} LIKE ?";
+                $binds[] = $likeWithCc;
+            }
             return [
-                'where' => '(phone_cell LIKE ? OR phone_home LIKE ? OR phone_biz LIKE ?)',
-                'binds' => [$like, $like, $like],
+                'where' => '(' . implode(' OR ', $parts) . ')',
+                'binds' => $binds,
             ];
         }
         $like = '%' . $c['value'] . '%';
