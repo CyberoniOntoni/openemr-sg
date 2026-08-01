@@ -1,7 +1,7 @@
 # Release 8.2.0-sg.1
 
-**Tag:** `8.2.0-sg.1`  
-**Base:** OpenEMR 8.2.0  
+**Tag:** `8.2.0-sg.1`
+**Base:** OpenEMR 8.2.0
 **Scope:** Phase 1 (solo GP cash clinic) + Phase 2 (PDPA process tooling)
 
 ## Included
@@ -31,11 +31,11 @@ php vendor/bin/phpunit -c phpunit-isolated.xml --filter "OpenEMR\\Tests\\Isolate
 
 ## Install order (one site)
 
-1. OpenEMR 8.2.0 app from this tag  
-2. SQL: `001` → `002` → `003` → `004` → `010` → `011` → `012` → `013` under `sql/sg/`  
-3. Modules → **Singapore GP Clinic** → Install (if needed) → Enable  
-4. Optional: `\OpenEMR\Singapore\Setup\Defaults::applyGlobals()`  
-5. Admin → Singapore clinic settings + active PDPA policy  
+1. OpenEMR 8.2.0 app from this tag
+2. SQL: `001` → `002` → `003` → `004` → `010` → `011` → `012` → `013` under `sql/sg/`
+3. Modules → **Singapore GP Clinic** → Install (if needed) → Enable
+4. Optional: `\OpenEMR\Singapore\Setup\Defaults::applyGlobals()`
+5. Admin → Singapore clinic settings + active PDPA policy
 
 Details: **`README-SG.md`**.
 
@@ -46,7 +46,7 @@ Details: **`README-SG.md`**.
 
 ## Not in this release
 
-- CHAS / MediSave / Healthier SG claims  
-- NEHR / HIA contribution  
-- Auto PDPC notification or automatic clinical record hard-delete  
-- “PDPA certified” product claims (process tooling only)  
+- CHAS / MediSave / Healthier SG claims
+- NEHR / HIA contribution
+- Auto PDPC notification or automatic clinical record hard-delete
+- “PDPA certified” product claims (process tooling only)
