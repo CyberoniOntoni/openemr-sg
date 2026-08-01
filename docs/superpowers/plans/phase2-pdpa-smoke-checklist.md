@@ -55,7 +55,7 @@ Use this after Phase 1 enablement **and** Phase 2 SQL/module steps (see `README-
 11. [ ] If marketing was previously granted on another test patient, **withdraw** marketing purpose
 12. [ ] Current state shows marketing as withdrawn (append-only history preserved)
 
-### 4. Access request → verify → export → fulfilllment
+### 4. Access request → verify → export → fulfillment
 
 13. [ ] **Admin → Singapore clinic → PDPA requests**: create an **access** request for a patient
 14. [ ] Verify identity / move through status workflow as designed (due date defaults to ~30 calendar days)
