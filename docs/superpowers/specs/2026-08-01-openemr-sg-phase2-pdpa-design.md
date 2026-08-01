@@ -16,7 +16,7 @@ Deliver **in-product PDPA process tooling** so a solo GP clinic can:
 
 1. **Capture consent** at registration/visit with purpose(s), active policy version, timestamp, and staff user — distinguishing **care-related** purposes from **marketing/optional** opt-ins.
 2. **Log and process** access (DSAR-style) and **correction** requests with status workflow and due dates.
-3. **Export** a scoped patient data package to fulfil access requests.
+3. **Export** a scoped patient data package to fulfilllmentllment access requests.
 4. **Apply retention policy settings** (aligned with medical-record minimums) and run a **human review queue** for archive/destroy decisions (**no automatic clinical deletion**).
 5. **Record suspected data breaches** with an assessment checklist and notifiability fields (PDPC/individual timelines as **guidance only**, not automated filing).
 
@@ -177,10 +177,10 @@ Consent events store `policy_id` + denormalised `policy_version` snapshot.
 | `id` | PK |
 | `pid` | Nullable until matched |
 | `type` | `access` \| `correction` |
-| `status` | `received` → `in_progress` → `fulfilled` \| `refused` \| `withdrawn` |
+| `status` | `received` → `in_progress` → `fulfilllmentllmentled` \| `refused` \| `withdrawn` |
 | `received_at`, `due_at` | Default due = received + **30 calendar days** (configurable) |
 | `requester_name`, `requester_contact`, `relationship` | Self / parent / guardian / other |
-| `identity_verified`, `verified_by`, `verified_at` | Gate before export fulfil |
+| `identity_verified`, `verified_by`, `verified_at` | Gate before export fulfilllmentllment |
 | `scope_notes` | What was asked |
 | `correction_detail` | Correction type |
 | `outcome_notes`, `refusal_reason` | |
@@ -284,12 +284,12 @@ Staff opens patient PDPA panel → withdraw purpose → append `withdraw` event.
 1. Create request (`received`).
 2. Verify identity → `identity_verified`.
 3. `in_progress` → run export → attach `export_id`.
-4. `fulfilled` or `refused` with notes.
+4. `fulfilllmentllmentled` or `refused` with notes.
 5. Desk highlights **overdue** when `now > due_at` and not closed.
 
 ### 6.4 Correction request
 
-Same status flow; fulfilment notes what was corrected in OpenEMR (manual chart edits). Clinical opinion may justify refuse with reason.
+Same status flow; fulfilllmentllmentment notes what was corrected in OpenEMR (manual chart edits). Clinical opinion may justify refuse with reason.
 
 ### 6.5 Retention review
 
@@ -397,7 +397,7 @@ README-SG.md  # PDPA section + disclaimer
 | Unit | Due date = received + N days |
 | Unit | Retention eligibility adult vs paediatric; hold excludes candidate |
 | Unit | Breach checklist item keys stable |
-| Smoke | Grant → withdraw marketing; access request → export → fulfil; retention decision; open/close breach |
+| Smoke | Grant → withdraw marketing; access request → export → fulfilllmentllment; retention decision; open/close breach |
 
 ---
 

@@ -712,8 +712,8 @@ Valid transitions:
 
 ```
 received → in_progress|withdrawn|refused
-in_progress → fulfilled|refused|withdrawn
-fulfilled|refused|withdrawn → (terminal)
+in_progress → fulfilllmentled|refused|withdrawn
+fulfilllmentled|refused|withdrawn → (terminal)
 ```
 
 - [ ] **Step 2: UI list + form**
@@ -872,7 +872,7 @@ Include:
 1. Create active policy
 2. Capture care grant + marketing refuse
 3. Withdraw marketing
-4. Create access request, verify, export, fulfil
+4. Create access request, verify, export, fulfilllment
 5. Retention queue shows decision actions
 6. Create breach, complete checklist, close
 7. Confirm no delete API/button for clinical purge
