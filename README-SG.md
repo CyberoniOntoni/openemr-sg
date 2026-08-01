@@ -14,7 +14,7 @@ Singapore adaptation of OpenEMR for solo / small private GP clinics.
 - **Privacy policy versions** with one active notice for consent snapshots
 - **Patient consent events** (grant / refuse / withdraw) by purpose; marketing never pre-checked
 - **Access / correction request desk** with due dates and status workflow
-- **Scoped patient data export** packages for access fulfilment
+- **Scoped patient data export** packages for access fulfillment
 - **Retention review queue** (human hold / keep / archive decisions only)
 - **Data breach incident workbook** with fixed checklist and guidance-only notifiability fields
 

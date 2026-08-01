@@ -16,7 +16,7 @@ Deliver **in-product PDPA process tooling** so a solo GP clinic can:
 
 1. **Capture consent** at registration/visit with purpose(s), active policy version, timestamp, and staff user — distinguishing **care-related** purposes from **marketing/optional** opt-ins.
 2. **Log and process** access (DSAR-style) and **correction** requests with status workflow and due dates.
-3. **Export** a scoped patient data package to fulfillment access requests.
+3. **Export** a scoped patient data package to fulfill access requests.
 4. **Apply retention policy settings** (aligned with medical-record minimums) and run a **human review queue** for archive/destroy decisions (**no automatic clinical deletion**).
 5. **Record suspected data breaches** with an assessment checklist and notifiability fields (PDPC/individual timelines as **guidance only**, not automated filing).
 
@@ -289,7 +289,7 @@ Staff opens patient PDPA panel → withdraw purpose → append `withdraw` event.
 
 ### 6.4 Correction request
 
-Same status flow; fulfilment notes what was corrected in OpenEMR (manual chart edits). Clinical opinion may justify refuse with reason.
+Same status flow; fulfillment notes what was corrected in OpenEMR (manual chart edits). Clinical opinion may justify refuse with reason.
 
 ### 6.5 Retention review
 
@@ -397,7 +397,7 @@ README-SG.md  # PDPA section + disclaimer
 | Unit | Due date = received + N days |
 | Unit | Retention eligibility adult vs paediatric; hold excludes candidate |
 | Unit | Breach checklist item keys stable |
-| Smoke | Grant → withdraw marketing; access request → export → fulfillment; retention decision; open/close breach |
+| Smoke | Grant → withdraw marketing; access request → export → fulfill; retention decision; open/close breach |
 
 ---
 

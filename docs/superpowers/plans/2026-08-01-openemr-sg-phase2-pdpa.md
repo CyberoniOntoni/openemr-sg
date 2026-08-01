@@ -872,7 +872,7 @@ Include:
 1. Create active policy
 2. Capture care grant + marketing refuse
 3. Withdraw marketing
-4. Create access request, verify, export, fulfillment
+4. Create access request, verify, export, fulfill
 5. Retention queue shows decision actions
 6. Create breach, complete checklist, close
 7. Confirm no delete API/button for clinical purge
