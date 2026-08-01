@@ -34,22 +34,27 @@ class Bootstrap
     {
         $this->eventDispatcher->addListener(
             BeforePatientCreatedEvent::EVENT_HANDLE,
-            [$this, 'onBeforePatientSave']
+            $this->onBeforePatientSave(...)
         );
         $this->eventDispatcher->addListener(
             BeforePatientUpdatedEvent::EVENT_HANDLE,
-            [$this, 'onBeforePatientSave']
+            $this->onBeforePatientSave(...)
         );
-        $this->eventDispatcher->addListener(MenuEvent::MENU_UPDATE, [$this, 'addMenu']);
+        $this->eventDispatcher->addListener(MenuEvent::MENU_UPDATE, $this->addMenu(...));
         $this->eventDispatcher->addListener(
             PatientDemographicsRenderEvent::EVENT_SECTION_LIST_RENDER_BEFORE,
-            [$this, 'renderPdpaPatientLink']
+            $this->renderPdpaPatientLink(...)
         );
     }
 
     public function onBeforePatientSave(BeforePatientCreatedEvent|BeforePatientUpdatedEvent $event): void
     {
-        $data = $this->patientIdentityListener->normalizeAndValidate($event->getPatientData());
+        $raw = $event->getPatientData();
+        if (!is_array($raw)) {
+            return;
+        }
+        /** @var array<string, mixed> $raw */
+        $data = $this->patientIdentityListener->normalizeAndValidate($raw);
         $event->setPatientData($data);
     }
 

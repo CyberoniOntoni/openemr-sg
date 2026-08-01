@@ -21,6 +21,7 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OpenEMR\Common\Database\QueryUtils;
 use OpenEMR\Singapore\Pdpa\Settings\PdpaSettings;
+use OpenEMR\Singapore\Support\DbRow;
 
 final class RequestRepository
 {
@@ -173,18 +174,12 @@ final class RequestRepository
             throw new InvalidArgumentException('id must be a positive integer');
         }
 
-        $row = QueryUtils::querySingleRow(
+        return DbRow::one(QueryUtils::querySingleRow(
             'SELECT ' . self::SELECT_COLUMNS
             . ' FROM `sg_pdpa_request`'
             . ' WHERE `id` = ?',
             [$id]
-        );
-
-        if ($row === false || $row === []) {
-            return null;
-        }
-
-        return $row;
+        ));
     }
 
     /**
@@ -250,7 +245,7 @@ final class RequestRepository
         $sql .= ' ORDER BY `due_at` ASC, `id` DESC';
 
         /** @var list<array<string, mixed>> */
-        return QueryUtils::fetchRecords($sql, $binds);
+        return DbRow::many(QueryUtils::fetchRecords($sql, $binds));
     }
 
     /**
@@ -289,11 +284,9 @@ final class RequestRepository
             $closedAt = null;
             if (in_array($toStatus, self::TERMINAL_STATUSES, true)) {
                 $existingClosed = $row['closed_at'] ?? null;
-                if ($existingClosed === null || $existingClosed === '') {
-                    $closedAt = date('Y-m-d H:i:s');
-                } else {
-                    $closedAt = (string) $existingClosed;
-                }
+                $closedAt = $existingClosed === null || $existingClosed === ''
+                    ? date('Y-m-d H:i:s')
+                    : (string) $existingClosed;
             }
 
             if ($closedAt !== null) {
@@ -466,14 +459,13 @@ final class RequestRepository
             throw new InvalidArgumentException('request_id must be a positive integer');
         }
 
-        /** @var list<array<string, mixed>> */
-        return QueryUtils::fetchRecords(
+        return DbRow::many(QueryUtils::fetchRecords(
             'SELECT `id`, `request_id`, `from_status`, `to_status`, `changed_by`, `changed_at`, `note`'
             . ' FROM `sg_pdpa_request_status_log`'
             . ' WHERE `request_id` = ?'
             . ' ORDER BY `changed_at` DESC, `id` DESC',
             [$requestId]
-        );
+        ));
     }
 
     public static function isTerminal(string $status): bool
@@ -489,7 +481,7 @@ final class RequestRepository
         $now ??= new DateTimeImmutable('now');
         try {
             $due = new DateTimeImmutable($dueAt);
-        } catch (\Throwable) {
+        } catch (\Exception) {
             return false;
         }
         return $due < $now;
@@ -603,7 +595,7 @@ final class RequestRepository
         }
         try {
             $dt = new DateTimeImmutable($raw);
-        } catch (\Throwable) {
+        } catch (\Exception) {
             throw new InvalidArgumentException("Invalid {$field}");
         }
         return $dt;

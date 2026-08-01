@@ -71,7 +71,7 @@ $gstRegNo = trim((string) ($settings['gst_reg_no'] ?? ''));
 
 $clinicName = (string) ($clinic['name'] ?? '');
 if ($clinicName === '') {
-    $clinicName = (string) (OEGlobalsBag::getInstance()->getString('openemr_name') ?: 'Clinic');
+    $clinicName = OEGlobalsBag::getInstance()->getString('openemr_name') ?: 'Clinic';
 }
 
 /**

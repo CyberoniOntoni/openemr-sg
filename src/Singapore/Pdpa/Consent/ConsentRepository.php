@@ -17,6 +17,7 @@ namespace OpenEMR\Singapore\Pdpa\Consent;
 
 use InvalidArgumentException;
 use OpenEMR\Common\Database\QueryUtils;
+use OpenEMR\Singapore\Support\DbRow;
 
 final class ConsentRepository
 {
@@ -34,15 +35,14 @@ final class ConsentRepository
             throw new InvalidArgumentException('pid must be a positive integer');
         }
 
-        /** @var list<array<string, mixed>> */
-        return QueryUtils::fetchRecords(
+        return DbRow::many(QueryUtils::fetchRecords(
             'SELECT `id`, `pid`, `purpose_code`, `action`, `policy_id`, `policy_version`,'
             . ' `channel`, `captured_by`, `captured_at`, `notes`, `source`'
             . ' FROM `sg_pdpa_consent_event`'
             . ' WHERE `pid` = ?'
             . ' ORDER BY `captured_at` ASC, `id` ASC',
             [$pid]
-        );
+        ));
     }
 
     /**
@@ -82,7 +82,9 @@ final class ConsentRepository
             $capturedAt = date('Y-m-d H:i:s');
         }
         $notes = null;
-        if (array_key_exists('notes', $event) && $event['notes'] !== null) {
+        if (array_key_exists('notes', $event) && is_string($event['notes'])) {
+            $notes = $event['notes'];
+        } elseif (array_key_exists('notes', $event) && $event['notes'] !== null) {
             $notes = (string) $event['notes'];
         }
         $source = $this->optionalString($event, 'source', 32);

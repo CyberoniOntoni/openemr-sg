@@ -244,7 +244,7 @@ function loadPatientName(int $pid): ?array
                             </a>
                             <?php if (!empty($lastResult['sha256'])) { ?>
                                 <div class="small text-muted mt-1">
-                                    SHA-256: <code><?php echo text((string) $lastResult['sha256']); ?></code>
+                                    SHA-256: <code><?php echo text($lastResult['sha256'] ?? ''); ?></code>
                                 </div>
                             <?php } ?>
                         </div>

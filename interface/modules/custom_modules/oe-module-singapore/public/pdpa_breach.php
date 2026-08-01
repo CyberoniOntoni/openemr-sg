@@ -459,7 +459,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (string) ($_POST['action'] ?? '') =
     $createForm['systems_affected'] = trim((string) ($_POST['systems_affected'] ?? ''));
     $cats = $_POST['data_categories'] ?? [];
     $createForm['data_categories'] = is_array($cats)
-        ? array_values(array_filter(array_map('strval', $cats)))
+        ? array_values(array_filter(array_map(strval(...), $cats)))
         : [];
     $createForm['approx_individuals'] = (int) ($_POST['approx_individuals'] ?? 0);
     $createForm['cause'] = strtolower(trim((string) ($_POST['cause'] ?? BreachRepository::CAUSE_UNKNOWN)));

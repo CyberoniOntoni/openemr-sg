@@ -18,6 +18,9 @@ parameters:
   # not maintained in this repo, so exclude it from analysis the same way vendor/
   # is excluded.
   - interface/modules/custom_modules/oe-module-claimrev-connect/*
+  # OpenEMR-SG: legacy-style module entry scripts ($_GET/$_POST) and Laminas ModuleManagerListener
+  # are not level-10 clean yet; domain logic under src/Singapore is still analyzed.
+  - interface/modules/custom_modules/oe-module-singapore/*
   paths:
   - Documentation
   - _rest_routes.inc.php

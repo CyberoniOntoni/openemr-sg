@@ -19,7 +19,8 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OpenEMR\Common\Database\QueryUtils;
 use OpenEMR\Singapore\Pdpa\Settings\PdpaSettings;
-use Throwable;
+use OpenEMR\Singapore\Support\DbRow;
+use Exception;
 
 final class RetentionQueue
 {
@@ -186,7 +187,7 @@ final class RetentionQueue
                 . ' WHERE d.`action` IN (?, ?)',
                 [self::ACTION_HOLD, self::ACTION_KEEP]
             );
-        } catch (Throwable) {
+        } catch (Exception) {
             // Table may not exist yet; treat as no exclusions
             return [];
         }
@@ -224,7 +225,7 @@ final class RetentionQueue
             : 'NULL AS `latest_action`';
 
         try {
-            return QueryUtils::fetchRecords(
+            return DbRow::many(QueryUtils::fetchRecords(
                 'SELECT pd.`pid`, pd.`fname`, pd.`mname`, pd.`lname`, pd.`DOB`,'
                 . ' pd.`date` AS `patient_created`,'
                 . ' ' . $lastEncSelect . ','
@@ -234,8 +235,8 @@ final class RetentionQueue
                 . ' WHERE pd.`pid` > 0'
                 . ' ORDER BY pd.`pid` ASC',
                 []
-            );
-        } catch (Throwable) {
+            ));
+        } catch (Exception) {
             return [];
         }
     }
@@ -273,7 +274,7 @@ final class RetentionQueue
         try {
             $dt = new DateTimeImmutable($s);
             return self::startOfDay($dt);
-        } catch (Throwable) {
+        } catch (Exception) {
             return null;
         }
     }
@@ -294,7 +295,7 @@ final class RetentionQueue
         try {
             $fields = QueryUtils::listTableFields('patient_data');
             return in_array($column, $fields, true);
-        } catch (Throwable) {
+        } catch (Exception) {
             return false;
         }
     }
@@ -312,7 +313,7 @@ final class RetentionQueue
                 [$table]
             );
             return $rows !== [];
-        } catch (Throwable) {
+        } catch (Exception) {
             return false;
         }
     }

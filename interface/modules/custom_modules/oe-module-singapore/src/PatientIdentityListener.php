@@ -47,10 +47,11 @@ final class PatientIdentityListener
             $data['sg_id_number'] = $v['normalized'];
             $data['sg_id_validated'] = $v['ok'] ? 1 : 0;
             if (!$v['ok'] && $override === '') {
-                throw new \InvalidArgumentException($v['error'] ?? 'Invalid NRIC/FIN');
+                $msg = $v['error'];
+                throw new \InvalidArgumentException(is_string($msg) && $msg !== '' ? $msg : 'Invalid NRIC/FIN');
             }
-            if ($v['ok'] && $data['sg_id_number'] !== '') {
-                $this->assertUniqueNricIfRequired((string) $data['sg_id_number'], $data);
+            if ($v['ok'] && is_string($data['sg_id_number']) && $data['sg_id_number'] !== '') {
+                $this->assertUniqueNricIfRequired($data['sg_id_number'], $data);
             }
         } else {
             $data['sg_id_number'] = strtoupper(trim($raw));
@@ -87,12 +88,12 @@ final class PatientIdentityListener
                     [$normalizedId]
                 );
             }
-        } catch (\Throwable) {
+        } catch (\Exception) {
             // Schema/settings not applied yet — do not block patient save.
             return;
         }
 
-        if (is_array($row) && !empty($row['pid'])) {
+        if (is_array($row) && isset($row['pid']) && (int) $row['pid'] > 0) {
             throw new \InvalidArgumentException('NRIC/FIN already registered to another patient');
         }
     }
@@ -104,7 +105,7 @@ final class PatientIdentityListener
                 'SELECT `setting_value` FROM `sg_clinic_settings` WHERE `setting_key` = ? LIMIT 1',
                 ['sg_unique_nric']
             );
-        } catch (\Throwable) {
+        } catch (\Exception) {
             return false;
         }
 

@@ -22,6 +22,7 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use JsonException;
 use OpenEMR\Common\Database\QueryUtils;
+use OpenEMR\Singapore\Support\DbRow;
 
 final class BreachRepository
 {
@@ -195,18 +196,12 @@ final class BreachRepository
             throw new InvalidArgumentException('id must be a positive integer');
         }
 
-        $row = QueryUtils::querySingleRow(
+        return DbRow::one(QueryUtils::querySingleRow(
             'SELECT ' . self::SELECT_COLUMNS
             . ' FROM `sg_pdpa_breach`'
             . ' WHERE `id` = ?',
             [$id]
-        );
-
-        if ($row === false || $row === []) {
-            return null;
-        }
-
-        return $row;
+        ));
     }
 
     /**
@@ -236,7 +231,7 @@ final class BreachRepository
         $sql .= ' ORDER BY `discovered_at` DESC, `id` DESC';
 
         /** @var list<array<string, mixed>> */
-        return QueryUtils::fetchRecords($sql, $binds);
+        return DbRow::many(QueryUtils::fetchRecords($sql, $binds));
     }
 
     /**
@@ -639,7 +634,7 @@ final class BreachRepository
         }
         try {
             return new DateTimeImmutable($raw);
-        } catch (\Throwable) {
+        } catch (\Exception) {
             throw new InvalidArgumentException("Invalid {$field}");
         }
     }

@@ -18,7 +18,7 @@ namespace OpenEMR\Singapore\Setup;
 
 use OpenEMR\Common\Database\QueryUtils;
 use OpenEMR\Core\OEGlobalsBag;
-use Throwable;
+use Exception;
 
 final class Defaults
 {
@@ -85,13 +85,13 @@ final class Defaults
                 . ' ON DUPLICATE KEY UPDATE `gl_value` = ?',
                 [$name, $value, $value]
             );
-        } catch (Throwable) {
+        } catch (Exception) {
             return false;
         }
 
         try {
             OEGlobalsBag::getInstance()->set($name, $value);
-        } catch (Throwable) {
+        } catch (Exception) {
             // Fallback for early bootstrap without singleton kernel wiring.
             $GLOBALS[$name] = $value;
         }

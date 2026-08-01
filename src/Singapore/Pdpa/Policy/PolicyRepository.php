@@ -14,6 +14,7 @@ namespace OpenEMR\Singapore\Pdpa\Policy;
 
 use InvalidArgumentException;
 use OpenEMR\Common\Database\QueryUtils;
+use OpenEMR\Singapore\Support\DbRow;
 
 final class PolicyRepository
 {
@@ -24,7 +25,7 @@ final class PolicyRepository
      */
     public function getActive(): ?array
     {
-        $row = QueryUtils::querySingleRow(
+        return DbRow::one(QueryUtils::querySingleRow(
             'SELECT `id`, `version`, `title`, `summary_text`, `full_url`, `document_id`,'
             . ' `effective_from`, `is_active`, `created_by`, `created_at`'
             . ' FROM `sg_pdpa_policy`'
@@ -32,13 +33,7 @@ final class PolicyRepository
             . ' ORDER BY `id` DESC'
             . ' LIMIT 1',
             []
-        );
-
-        if ($row === false || $row === []) {
-            return null;
-        }
-
-        return $row;
+        ));
     }
 
     /**
@@ -59,9 +54,13 @@ final class PolicyRepository
     {
         $version = $this->requireNonEmptyString($data, 'version', 64);
         $title = $this->optionalString($data, 'title', 255);
-        $summaryText = array_key_exists('summary_text', $data)
-            ? (string) $data['summary_text']
-            : '';
+        if (array_key_exists('summary_text', $data) && is_string($data['summary_text'])) {
+            $summaryText = $data['summary_text'];
+        } elseif (array_key_exists('summary_text', $data) && $data['summary_text'] !== null) {
+            $summaryText = (string) $data['summary_text'];
+        } else {
+            $summaryText = '';
+        }
         $fullUrl = $this->optionalString($data, 'full_url', 512);
         $documentId = $this->optionalNullableInt($data, 'document_id');
         $effectiveFrom = $this->requireNonEmptyString($data, 'effective_from', 32);

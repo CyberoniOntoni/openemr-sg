@@ -16,11 +16,12 @@ use InvalidArgumentException;
 use OpenEMR\Common\Database\QueryUtils;
 use OpenEMR\Core\OEGlobalsBag;
 use OpenEMR\Singapore\Pdpa\Access\RequestRepository;
+use OpenEMR\Singapore\Support\DbRow;
 use RuntimeException;
-use Throwable;
+use Exception;
 use ZipArchive;
 
-final class ExportBuilder
+final readonly class ExportBuilder
 {
     private RequestRepository $requestRepository;
 
@@ -160,7 +161,7 @@ final class ExportBuilder
                 'sha256' => $sha256,
                 'manifest' => $manifest,
             ];
-        } catch (Throwable $e) {
+        } catch (Exception $e) {
             if (is_file($pendingZip)) {
                 @unlink($pendingZip);
             }
@@ -185,22 +186,18 @@ final class ExportBuilder
             throw new InvalidArgumentException('export_id must be a positive integer');
         }
 
-        $row = QueryUtils::querySingleRow(
+        return DbRow::one(QueryUtils::querySingleRow(
             'SELECT `id`, `pid`, `request_id`, `created_by`, `created_at`,'
             . ' `manifest_json`, `storage_path`, `sha256`'
             . ' FROM `sg_pdpa_export` WHERE `id` = ?',
             [$exportId]
-        );
-
-        if ($row === false || $row === []) {
-            return null;
-        }
-
-        return $row;
+        ));
     }
 
     /**
      * Resolve absolute filesystem path for a stored export row.
+     *
+     * @param array<string, mixed> $exportRow
      */
     public function resolveAbsolutePath(array $exportRow): string
     {
@@ -233,15 +230,14 @@ final class ExportBuilder
         }
         $limit = max(1, min(100, $limit));
 
-        /** @var list<array<string, mixed>> */
-        return QueryUtils::fetchRecords(
+        return DbRow::many(QueryUtils::fetchRecords(
             'SELECT `id`, `pid`, `request_id`, `created_by`, `created_at`, `storage_path`, `sha256`'
             . ' FROM `sg_pdpa_export`'
             . ' WHERE `pid` = ?'
             . ' ORDER BY `id` DESC'
             . ' LIMIT ' . $limit,
             [$pid]
-        );
+        ));
     }
 
     private function assertRequestAllowsExport(int $requestId, int $pid): void
@@ -323,7 +319,7 @@ final class ExportBuilder
 
         try {
             $available = QueryUtils::listTableFields('patient_data');
-        } catch (Throwable) {
+        } catch (Exception) {
             return ['written' => false, 'rows' => 0];
         }
 
@@ -447,11 +443,12 @@ final class ExportBuilder
 
     /**
      * @param list<string> $columns
-     * @param list<array<string, mixed>> $rows
+     * @param list<array<string, mixed>>|list<array<mixed>>|array<mixed> $rows
      * @return array{written: bool, rows: int}
      */
     private function writeCsvFile(string $path, array $columns, array $rows): array
     {
+        $typedRows = DbRow::many($rows);
         $fh = fopen($path, 'wb');
         if ($fh === false) {
             throw new RuntimeException('Could not write CSV: ' . basename($path));
@@ -461,7 +458,7 @@ final class ExportBuilder
             // UTF-8 BOM for spreadsheet compatibility
             fwrite($fh, "\xEF\xBB\xBF");
             fputcsv($fh, $columns);
-            foreach ($rows as $row) {
+            foreach ($typedRows as $row) {
                 $line = [];
                 foreach ($columns as $col) {
                     $value = $row[$col] ?? '';
@@ -479,7 +476,7 @@ final class ExportBuilder
             fclose($fh);
         }
 
-        return ['written' => true, 'rows' => count($rows)];
+        return ['written' => true, 'rows' => count($typedRows)];
     }
 
     /**
@@ -605,7 +602,7 @@ final class ExportBuilder
                 [$table]
             );
             return $rows !== [];
-        } catch (Throwable) {
+        } catch (Exception) {
             return false;
         }
     }
