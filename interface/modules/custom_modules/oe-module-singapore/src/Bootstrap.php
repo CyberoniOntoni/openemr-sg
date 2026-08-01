@@ -166,12 +166,23 @@ class Bootstrap
         $pdpaRetention->acl_req = ['admin', 'super'];
         $pdpaRetention->global_req = [];
 
+        $pdpaBreach = new \stdClass();
+        $pdpaBreach->requirement = 0;
+        $pdpaBreach->target = 'adm0';
+        $pdpaBreach->menu_id = 'sgpdpa_breach0';
+        $pdpaBreach->label = xlt('PDPA breaches');
+        $pdpaBreach->url = $modulePublic . '/pdpa_breach.php';
+        $pdpaBreach->children = [];
+        $pdpaBreach->acl_req = ['admin', 'super'];
+        $pdpaBreach->global_req = [];
+
         $parent->children[] = $clinicSettings;
         $parent->children[] = $pdpaPolicy;
         $parent->children[] = $pdpaSettings;
         $parent->children[] = $pdpaRequests;
         $parent->children[] = $pdpaExport;
         $parent->children[] = $pdpaRetention;
+        $parent->children[] = $pdpaBreach;
 
         foreach ($menu as $item) {
             if (($item->menu_id ?? '') === 'admimg' || ($item->label ?? '') === 'Admin') {
