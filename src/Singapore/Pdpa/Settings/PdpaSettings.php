@@ -18,7 +18,8 @@ namespace OpenEMR\Singapore\Pdpa\Settings;
 
 use InvalidArgumentException;
 use OpenEMR\Common\Database\QueryUtils;
-use Exception;
+use OpenEMR\Common\Database\SqlQueryException;
+use OpenEMR\Singapore\Support\DbRow;
 
 final class PdpaSettings
 {
@@ -117,7 +118,7 @@ final class PdpaSettings
                 'SELECT `setting_value` FROM `sg_clinic_settings` WHERE `setting_key` = ?',
                 [$key]
             );
-        } catch (Exception) {
+        } catch (SqlQueryException) {
             return null;
         }
 
@@ -125,6 +126,6 @@ final class PdpaSettings
             return null;
         }
 
-        return (string) $row['setting_value'];
+        return DbRow::str($row['setting_value']);
     }
 }

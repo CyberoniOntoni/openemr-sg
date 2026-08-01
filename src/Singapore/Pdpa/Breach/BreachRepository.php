@@ -207,7 +207,7 @@ final class BreachRepository
     /**
      * List breaches with optional status filter.
      *
-     * @param array{status?: string} $filters
+     * @param array<string, mixed> $filters
      * @return list<array<string, mixed>>
      */
     public function listFilters(array $filters = []): array
@@ -215,8 +215,9 @@ final class BreachRepository
         $where = [];
         $binds = [];
 
-        if (isset($filters['status']) && is_string($filters['status']) && $filters['status'] !== '') {
-            $status = strtolower(trim($filters['status']));
+        $statusFilter = DbRow::str($filters['status'] ?? null);
+        if ($statusFilter !== '') {
+            $status = strtolower(trim($statusFilter));
             if (!in_array($status, self::STATUSES, true)) {
                 throw new InvalidArgumentException('Invalid status filter');
             }
@@ -268,11 +269,11 @@ final class BreachRepository
 
         $title = array_key_exists('title', $data)
             ? $this->requireNonEmptyString($data, 'title', 255)
-            : (string) ($row['title'] ?? '');
+            : DbRow::str($row['title'] ?? null);
 
         $description = array_key_exists('description', $data)
             ? $this->requireNonEmptyString($data, 'description', 65535)
-            : (string) ($row['description'] ?? '');
+            : DbRow::str($row['description'] ?? null);
 
         if (array_key_exists('discovered_at', $data)) {
             $discoveredRaw = $this->optionalString($data, 'discovered_at', 32);
@@ -281,7 +282,7 @@ final class BreachRepository
             }
             $discoveredAt = $this->parseDateTime($discoveredRaw, 'discovered_at');
         } else {
-            $discoveredAt = $this->parseDateTime((string) ($row['discovered_at'] ?? ''), 'discovered_at');
+            $discoveredAt = $this->parseDateTime(DbRow::str($row['discovered_at'] ?? null), 'discovered_at');
         }
 
         $occurredAt = array_key_exists('occurred_at', $data)
@@ -293,29 +294,29 @@ final class BreachRepository
             : ($row['systems_affected'] ?? null);
 
         $dataCategoriesJson = array_key_exists('data_categories', $data)
-            ? $this->encodeDataCategories($data['data_categories'])
-            : (string) ($row['data_categories'] ?? '[]');
+            ? $this->encodeDataCategories($data['data_categories'] ?? null)
+            : DbRow::str($row['data_categories'] ?? null, '[]');
 
         $approxIndividuals = array_key_exists('approx_individuals', $data)
             ? $this->optionalNonNegativeInt($data, 'approx_individuals')
-            : (int) ($row['approx_individuals'] ?? 0);
+            : DbRow::int($row['approx_individuals'] ?? null);
 
         $cause = array_key_exists('cause', $data)
-            ? $this->normalizeCause($data['cause'] ?? self::CAUSE_UNKNOWN)
-            : $this->normalizeCause((string) ($row['cause'] ?? self::CAUSE_UNKNOWN));
+            ? $this->normalizeCause($data['cause'])
+            : $this->normalizeCause(DbRow::str($row['cause'] ?? null, self::CAUSE_UNKNOWN));
 
         $checklistJson = array_key_exists('checklist', $data)
-            ? $this->encodeChecklist($data['checklist'])
-            : (string) ($row['checklist_json'] ?? $this->encodeChecklist(null));
+            ? $this->encodeChecklist($data['checklist'] ?? null)
+            : DbRow::str($row['checklist_json'] ?? null, $this->encodeChecklist(null));
 
         $notifiablePdpc = array_key_exists('notifiable_pdpc', $data)
-            ? $this->normalizeNotifiable($data['notifiable_pdpc'] ?? self::NOTIFIABLE_UNKNOWN)
-            : $this->normalizeNotifiable((string) ($row['notifiable_pdpc'] ?? self::NOTIFIABLE_UNKNOWN));
+            ? $this->normalizeNotifiable($data['notifiable_pdpc'])
+            : $this->normalizeNotifiable(DbRow::str($row['notifiable_pdpc'] ?? null, self::NOTIFIABLE_UNKNOWN));
 
         $notifiableIndividuals = array_key_exists('notifiable_individuals', $data)
-            ? $this->normalizeNotifiable($data['notifiable_individuals'] ?? self::NOTIFIABLE_UNKNOWN)
+            ? $this->normalizeNotifiable($data['notifiable_individuals'])
             : $this->normalizeNotifiable(
-                (string) ($row['notifiable_individuals'] ?? self::NOTIFIABLE_UNKNOWN)
+                DbRow::str($row['notifiable_individuals'] ?? null, self::NOTIFIABLE_UNKNOWN)
             );
 
         $notifyPdpcBy = array_key_exists('notify_pdpc_by', $data)
@@ -387,7 +388,7 @@ final class BreachRepository
             throw new InvalidArgumentException('Breach not found');
         }
 
-        $fromStatus = strtolower((string) ($row['status'] ?? ''));
+        $fromStatus = strtolower(DbRow::str($row['status'] ?? null));
         if ($fromStatus === $toStatus) {
             return;
         }
@@ -437,11 +438,11 @@ final class BreachRepository
             if (!isset($decoded[$key]) || !is_array($decoded[$key])) {
                 continue;
             }
-            $status = strtolower(trim((string) ($decoded[$key]['status'] ?? 'na')));
+            $status = strtolower(trim(DbRow::str($decoded[$key]['status'] ?? null, 'na')));
             if (!in_array($status, self::CHECKLIST_ITEM_STATUSES, true)) {
                 $status = 'na';
             }
-            $note = (string) ($decoded[$key]['note'] ?? '');
+            $note = DbRow::str($decoded[$key]['note'] ?? null);
             $defaults[$key] = ['status' => $status, 'note' => $note];
         }
 
@@ -513,7 +514,7 @@ final class BreachRepository
 
     private function normalizeCause(mixed $value): string
     {
-        $cause = strtolower(trim((string) $value));
+        $cause = strtolower(trim(DbRow::str($value)));
         if (!in_array($cause, self::CAUSES, true)) {
             throw new InvalidArgumentException('cause must be accidental, malicious, or unknown');
         }
@@ -522,7 +523,7 @@ final class BreachRepository
 
     private function normalizeNotifiable(mixed $value): string
     {
-        $v = strtolower(trim((string) $value));
+        $v = strtolower(trim(DbRow::str($value)));
         if (!in_array($v, self::NOTIFIABLE_VALUES, true)) {
             throw new InvalidArgumentException('notifiable value must be yes, no, or unknown');
         }
@@ -620,7 +621,7 @@ final class BreachRepository
         if ($value === null || $value === '') {
             return null;
         }
-        return $this->parseDateTime(trim((string) $value), $field);
+        return $this->parseDateTime(trim(DbRow::str($value)), $field);
     }
 
     private function parseDateTime(string $raw, string $field): DateTimeImmutable
@@ -634,7 +635,7 @@ final class BreachRepository
         }
         try {
             return new DateTimeImmutable($raw);
-        } catch (\Exception) {
+        } catch (\DateMalformedStringException) {
             throw new InvalidArgumentException("Invalid {$field}");
         }
     }

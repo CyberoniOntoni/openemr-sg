@@ -64,9 +64,6 @@ class NricFinTest extends TestCase
     public function testValidateReturnsStructure(): void
     {
         $r = NricFin::validate(' bad ');
-        $this->assertArrayHasKey('ok', $r);
-        $this->assertArrayHasKey('normalized', $r);
-        $this->assertArrayHasKey('error', $r);
         $this->assertFalse($r['ok']);
         $this->assertSame('BAD', $r['normalized']);
         $this->assertNotNull($r['error']);

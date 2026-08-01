@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OpenEMR\Modules\SingaporeModule;
 
 use OpenEMR\Common\Database\QueryUtils;
+use OpenEMR\Common\Database\SqlQueryException;
 use OpenEMR\Singapore\Identity\NricFin;
 
 final class PatientIdentityListener
@@ -88,7 +89,7 @@ final class PatientIdentityListener
                     [$normalizedId]
                 );
             }
-        } catch (\Exception) {
+        } catch (SqlQueryException) {
             // Schema/settings not applied yet — do not block patient save.
             return;
         }
@@ -105,7 +106,7 @@ final class PatientIdentityListener
                 'SELECT `setting_value` FROM `sg_clinic_settings` WHERE `setting_key` = ? LIMIT 1',
                 ['sg_unique_nric']
             );
-        } catch (\Exception) {
+        } catch (SqlQueryException) {
             return false;
         }
 

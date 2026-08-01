@@ -40,27 +40,15 @@ final class PolicyRepository
      * Insert a policy version. When is_active is true, deactivate all others first
      * inside a single transaction so at most one active policy remains.
      *
-     * @param array{
-     *   version?: string,
-     *   title?: string,
-     *   summary_text?: string,
-     *   full_url?: string,
-     *   document_id?: int|string|null,
-     *   effective_from?: string,
-     *   is_active?: int|bool|string
-     * } $data
+     * @param array<string, mixed> $data
      */
     public function save(array $data, int $userId): int
     {
         $version = $this->requireNonEmptyString($data, 'version', 64);
         $title = $this->optionalString($data, 'title', 255);
-        if (array_key_exists('summary_text', $data) && is_string($data['summary_text'])) {
-            $summaryText = $data['summary_text'];
-        } elseif (array_key_exists('summary_text', $data) && $data['summary_text'] !== null) {
-            $summaryText = (string) $data['summary_text'];
-        } else {
-            $summaryText = '';
-        }
+        $summaryText = array_key_exists('summary_text', $data)
+            ? DbRow::str($data['summary_text'] ?? null)
+            : '';
         $fullUrl = $this->optionalString($data, 'full_url', 512);
         $documentId = $this->optionalNullableInt($data, 'document_id');
         $effectiveFrom = $this->requireNonEmptyString($data, 'effective_from', 32);
@@ -177,6 +165,6 @@ final class PolicyRepository
                 return 0;
             }
         }
-        return empty($value) ? 0 : 1;
+        return 0;
     }
 }

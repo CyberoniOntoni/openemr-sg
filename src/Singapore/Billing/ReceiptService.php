@@ -14,6 +14,7 @@ namespace OpenEMR\Singapore\Billing;
 
 use InvalidArgumentException;
 use OpenEMR\Common\Database\QueryUtils;
+use OpenEMR\Singapore\Support\DbRow;
 use RuntimeException;
 
 final class ReceiptService
@@ -119,12 +120,12 @@ final class ReceiptService
         );
 
         $settings = [];
-        foreach ($rows as $row) {
-            $key = (string) ($row['setting_key'] ?? '');
+        foreach (DbRow::many($rows) as $row) {
+            $key = DbRow::str($row['setting_key'] ?? null);
             if ($key === '') {
                 continue;
             }
-            $settings[$key] = (string) ($row['setting_value'] ?? '');
+            $settings[$key] = DbRow::str($row['setting_value'] ?? null);
         }
 
         foreach (self::SETTING_KEYS as $required) {

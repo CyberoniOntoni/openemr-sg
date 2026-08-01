@@ -18,6 +18,7 @@ require_once("../globals.php");
 
 use OpenEMR\BC\ServiceContainer;
 use OpenEMR\Common\Csrf\CsrfUtils;
+use OpenEMR\Common\Session\SessionUtil;
 use OpenEMR\Common\Session\SessionWrapperFactory;
 use OpenEMR\Core\OEGlobalsBag;
 use OpenEMR\Events\Patient\PatientBeforeCreatedAuxEvent;
@@ -78,21 +79,24 @@ while ($frow = sqlFetchArray($fres)) {
 // The result contains the pid, so use that to set the global session pid
 // Singapore NRIC/FIN validation (and unique-NRIC) can throw InvalidArgumentException
 // from module listeners — surface a user-facing alert and return to the form.
+$sgPatientCreateError = null;
 try {
     $pid = updatePatientData(null, $newdata['patient_data'], true);
 } catch (\InvalidArgumentException $e) {
-    $errMsg = $e->getMessage();
-    // Prefer generic wording only if empty; identity messages are intentional UX copy.
-    if ($errMsg === '') {
-        $errMsg = xl('Unable to save patient: invalid identity data.');
+    $sgPatientCreateError = $e->getMessage();
+    if ($sgPatientCreateError === '') {
+        $sgPatientCreateError = xl('Unable to save patient: invalid identity data.');
     }
-    $session->set('sg_patient_create_error', $errMsg);
+}
+if ($sgPatientCreateError !== null) {
+    SessionUtil::setSession('sg_patient_create_error', $sgPatientCreateError);
+    $sgReturnUrl = OEGlobalsBag::getInstance()->getWebRoot() . '/interface/new/new_comprehensive.php';
     ?>
 <html>
 <body>
 <script>
-alert(<?php echo js_escape($errMsg); ?>);
-window.location = <?php echo js_escape($rootdir . '/new/new_comprehensive.php'); ?>;
+alert(<?php echo js_escape($sgPatientCreateError); ?>);
+window.location = <?php echo js_escape($sgReturnUrl); ?>;
 </script>
 </body>
 </html>

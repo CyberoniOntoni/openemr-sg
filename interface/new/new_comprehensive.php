@@ -24,6 +24,7 @@ use OpenEMR\Common\Acl\AccessDeniedHelper;
 use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Common\Csrf\CsrfUtils;
 use OpenEMR\Common\Layouts\SearchClass;
+use OpenEMR\Common\Session\SessionUtil;
 use OpenEMR\Common\Session\SessionWrapperFactory;
 use OpenEMR\Core\Header;
 use OpenEMR\Core\OEGlobalsBag;
@@ -49,9 +50,10 @@ $TOPCPR = empty($grparr['']['grp_columns']) ? 4 : $grparr['']['grp_columns'];
 $session = SessionWrapperFactory::getInstance()->getActiveSession();
 
 // Surface NRIC/identity errors from a failed create redirect (new_comprehensive_save.php).
-$sgPatientCreateError = $session->get('sg_patient_create_error');
-if ($sgPatientCreateError !== null && $sgPatientCreateError !== '') {
-    $session->remove('sg_patient_create_error');
+$sgPatientCreateErrorRaw = $session->get('sg_patient_create_error');
+if (is_string($sgPatientCreateErrorRaw) && $sgPatientCreateErrorRaw !== '') {
+    SessionUtil::unsetSession('sg_patient_create_error');
+    $sgPatientCreateError = $sgPatientCreateErrorRaw;
 } else {
     $sgPatientCreateError = '';
 }
@@ -372,7 +374,7 @@ $constraints = LBF_Validation::generate_validate_constraints("DEM");
         <?php if ($sgPatientCreateError !== '') { ?>
         <div class="row">
             <div class="col-md-12">
-                <div class="alert alert-danger" role="alert"><?php echo text((string) $sgPatientCreateError); ?></div>
+                <div class="alert alert-danger" role="alert"><?php echo text($sgPatientCreateError); ?></div>
             </div>
         </div>
         <?php } ?>

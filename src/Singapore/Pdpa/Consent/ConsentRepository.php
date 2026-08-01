@@ -82,10 +82,8 @@ final class ConsentRepository
             $capturedAt = date('Y-m-d H:i:s');
         }
         $notes = null;
-        if (array_key_exists('notes', $event) && is_string($event['notes'])) {
-            $notes = $event['notes'];
-        } elseif (array_key_exists('notes', $event) && $event['notes'] !== null) {
-            $notes = (string) $event['notes'];
+        if (array_key_exists('notes', $event)) {
+            $notes = DbRow::strOrNull($event['notes']);
         }
         $source = $this->optionalString($event, 'source', 32);
         if ($source === '') {

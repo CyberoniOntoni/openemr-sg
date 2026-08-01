@@ -185,12 +185,7 @@ final class RequestRepository
     /**
      * List requests with optional filters.
      *
-     * @param array{
-     *   status?: string,
-     *   type?: string,
-     *   overdue?: bool|int|string,
-     *   pid?: int|string
-     * } $filters
+     * @param array<string, mixed> $filters
      * @return list<array<string, mixed>>
      */
     public function listFilters(array $filters = []): array
@@ -198,8 +193,9 @@ final class RequestRepository
         $where = [];
         $binds = [];
 
-        if (isset($filters['status']) && is_string($filters['status']) && $filters['status'] !== '') {
-            $status = strtolower(trim($filters['status']));
+        $statusFilter = DbRow::str($filters['status'] ?? null);
+        if ($statusFilter !== '') {
+            $status = strtolower(trim($statusFilter));
             if (!in_array($status, self::STATUSES, true)) {
                 throw new InvalidArgumentException('Invalid status filter');
             }
@@ -207,8 +203,9 @@ final class RequestRepository
             $binds[] = $status;
         }
 
-        if (isset($filters['type']) && is_string($filters['type']) && $filters['type'] !== '') {
-            $type = strtolower(trim($filters['type']));
+        $typeFilter = DbRow::str($filters['type'] ?? null);
+        if ($typeFilter !== '') {
+            $type = strtolower(trim($typeFilter));
             if (!in_array($type, self::TYPES, true)) {
                 throw new InvalidArgumentException('Invalid type filter');
             }
@@ -216,11 +213,11 @@ final class RequestRepository
             $binds[] = $type;
         }
 
-        if (isset($filters['pid']) && $filters['pid'] !== '' && $filters['pid'] !== null) {
+        if (isset($filters['pid']) && $filters['pid'] !== '') {
             if (!is_numeric($filters['pid'])) {
                 throw new InvalidArgumentException('Invalid pid filter');
             }
-            $pid = (int) $filters['pid'];
+            $pid = DbRow::int($filters['pid']);
             if ($pid > 0) {
                 $where[] = '`pid` = ?';
                 $binds[] = $pid;
@@ -269,7 +266,7 @@ final class RequestRepository
                 throw new InvalidArgumentException('Request not found');
             }
 
-            $fromStatus = strtolower((string) ($row['status'] ?? ''));
+            $fromStatus = strtolower(DbRow::str($row['status'] ?? null));
             if ($fromStatus === $toStatus) {
                 return;
             }
@@ -283,10 +280,10 @@ final class RequestRepository
 
             $closedAt = null;
             if (in_array($toStatus, self::TERMINAL_STATUSES, true)) {
-                $existingClosed = $row['closed_at'] ?? null;
+                $existingClosed = DbRow::strOrNull($row['closed_at'] ?? null);
                 $closedAt = $existingClosed === null || $existingClosed === ''
                     ? date('Y-m-d H:i:s')
-                    : (string) $existingClosed;
+                    : $existingClosed;
             }
 
             if ($closedAt !== null) {
@@ -371,30 +368,30 @@ final class RequestRepository
 
         $pid = array_key_exists('pid', $data)
             ? $this->optionalNullableInt($data, 'pid')
-            : ($row['pid'] !== null && $row['pid'] !== '' ? (int) $row['pid'] : null);
+            : ($row['pid'] !== null && $row['pid'] !== '' ? DbRow::int($row['pid']) : null);
 
         $requesterName = array_key_exists('requester_name', $data)
             ? $this->optionalString($data, 'requester_name', 255)
-            : (string) ($row['requester_name'] ?? '');
+            : DbRow::str($row['requester_name'] ?? null);
 
         $requesterContact = array_key_exists('requester_contact', $data)
             ? $this->optionalString($data, 'requester_contact', 255)
-            : (string) ($row['requester_contact'] ?? '');
+            : DbRow::str($row['requester_contact'] ?? null);
 
         $relationship = array_key_exists('relationship', $data)
             ? $this->optionalString($data, 'relationship', 64)
-            : (string) ($row['relationship'] ?? 'self');
+            : DbRow::str($row['relationship'] ?? null, 'self');
         if ($relationship === '') {
             $relationship = 'self';
         }
 
         $identityVerified = array_key_exists('identity_verified', $data)
             ? $this->toBoolFlag($data['identity_verified'])
-            : (int) ($row['identity_verified'] ?? 0);
+            : DbRow::int($row['identity_verified'] ?? null);
 
-        $verifiedBy = (int) ($row['verified_by'] ?? 0);
+        $verifiedBy = DbRow::int($row['verified_by'] ?? null);
         $verifiedAt = $row['verified_at'] ?? null;
-        $wasVerified = (int) ($row['identity_verified'] ?? 0) === 1;
+        $wasVerified = DbRow::int($row['identity_verified'] ?? null) === 1;
         if ($identityVerified === 1 && !$wasVerified) {
             $verifiedBy = max(0, $userId);
             $verifiedAt = date('Y-m-d H:i:s');
@@ -421,7 +418,7 @@ final class RequestRepository
 
         $assignedTo = array_key_exists('assigned_to', $data)
             ? $this->optionalNonNegativeInt($data, 'assigned_to')
-            : (int) ($row['assigned_to'] ?? 0);
+            : DbRow::int($row['assigned_to'] ?? null);
 
         QueryUtils::sqlStatementThrowException(
             'UPDATE `sg_pdpa_request` SET'
@@ -481,7 +478,7 @@ final class RequestRepository
         $now ??= new DateTimeImmutable('now');
         try {
             $due = new DateTimeImmutable($dueAt);
-        } catch (\Exception) {
+        } catch (\DateMalformedStringException) {
             return false;
         }
         return $due < $now;
@@ -595,7 +592,7 @@ final class RequestRepository
         }
         try {
             $dt = new DateTimeImmutable($raw);
-        } catch (\Exception) {
+        } catch (\DateMalformedStringException) {
             throw new InvalidArgumentException("Invalid {$field}");
         }
         return $dt;
@@ -618,6 +615,6 @@ final class RequestRepository
                 return 0;
             }
         }
-        return empty($value) ? 0 : 1;
+        return 0;
     }
 }

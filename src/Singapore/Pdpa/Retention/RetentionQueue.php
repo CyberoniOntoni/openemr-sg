@@ -18,9 +18,9 @@ namespace OpenEMR\Singapore\Pdpa\Retention;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OpenEMR\Common\Database\QueryUtils;
+use OpenEMR\Common\Database\SqlQueryException;
 use OpenEMR\Singapore\Pdpa\Settings\PdpaSettings;
 use OpenEMR\Singapore\Support\DbRow;
-use Exception;
 
 final class RetentionQueue
 {
@@ -66,7 +66,7 @@ final class RetentionQueue
         $out = [];
 
         foreach ($rows as $row) {
-            $pid = (int) ($row['pid'] ?? 0);
+            $pid = DbRow::int($row['pid'] ?? null);
             if ($pid < 1 || isset($exclude[$pid])) {
                 continue;
             }
@@ -97,15 +97,16 @@ final class RetentionQueue
                 $reason = 'adult';
             }
 
-            $fname = trim((string) ($row['fname'] ?? ''));
-            $mname = trim((string) ($row['mname'] ?? ''));
-            $lname = trim((string) ($row['lname'] ?? ''));
+            $fname = trim(DbRow::str($row['fname'] ?? null));
+            $mname = trim(DbRow::str($row['mname'] ?? null));
+            $lname = trim(DbRow::str($row['lname'] ?? null));
             $nameParts = array_filter([$fname, $mname, $lname], static fn (string $p): bool => $p !== '');
             $name = $nameParts !== [] ? implode(' ', $nameParts) : ('#' . $pid);
 
-            $nric = trim((string) ($row['nric'] ?? ''));
-            $latestAction = isset($row['latest_action']) && $row['latest_action'] !== null && $row['latest_action'] !== ''
-                ? (string) $row['latest_action']
+            $nric = trim(DbRow::str($row['nric'] ?? null));
+            $latestActionRaw = DbRow::strOrNull($row['latest_action'] ?? null);
+            $latestAction = $latestActionRaw !== null && $latestActionRaw !== ''
+                ? $latestActionRaw
                 : null;
 
             $out[] = [
@@ -187,14 +188,14 @@ final class RetentionQueue
                 . ' WHERE d.`action` IN (?, ?)',
                 [self::ACTION_HOLD, self::ACTION_KEEP]
             );
-        } catch (Exception) {
+        } catch (SqlQueryException) {
             // Table may not exist yet; treat as no exclusions
             return [];
         }
 
         $map = [];
-        foreach ($rows as $row) {
-            $pid = (int) ($row['pid'] ?? 0);
+        foreach (DbRow::many($rows) as $row) {
+            $pid = DbRow::int($row['pid'] ?? null);
             if ($pid > 0) {
                 $map[$pid] = true;
             }
@@ -236,7 +237,7 @@ final class RetentionQueue
                 . ' ORDER BY pd.`pid` ASC',
                 []
             ));
-        } catch (Exception) {
+        } catch (SqlQueryException) {
             return [];
         }
     }
@@ -263,7 +264,7 @@ final class RetentionQueue
         if ($raw === null || $raw === false) {
             return null;
         }
-        $s = trim((string) $raw);
+        $s = trim(DbRow::str($raw));
         if ($s === '' || str_starts_with($s, '0000-00-00')) {
             return null;
         }
@@ -274,7 +275,7 @@ final class RetentionQueue
         try {
             $dt = new DateTimeImmutable($s);
             return self::startOfDay($dt);
-        } catch (Exception) {
+        } catch (\DateMalformedStringException) {
             return null;
         }
     }
@@ -295,7 +296,7 @@ final class RetentionQueue
         try {
             $fields = QueryUtils::listTableFields('patient_data');
             return in_array($column, $fields, true);
-        } catch (Exception) {
+        } catch (SqlQueryException) {
             return false;
         }
     }
@@ -313,7 +314,7 @@ final class RetentionQueue
                 [$table]
             );
             return $rows !== [];
-        } catch (Exception) {
+        } catch (SqlQueryException) {
             return false;
         }
     }

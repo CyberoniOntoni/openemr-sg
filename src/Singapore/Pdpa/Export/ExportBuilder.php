@@ -13,12 +13,13 @@ declare(strict_types=1);
 namespace OpenEMR\Singapore\Pdpa\Export;
 
 use InvalidArgumentException;
+use JsonException;
 use OpenEMR\Common\Database\QueryUtils;
+use OpenEMR\Common\Database\SqlQueryException;
 use OpenEMR\Core\OEGlobalsBag;
 use OpenEMR\Singapore\Pdpa\Access\RequestRepository;
 use OpenEMR\Singapore\Support\DbRow;
 use RuntimeException;
-use Exception;
 use ZipArchive;
 
 final readonly class ExportBuilder
@@ -100,7 +101,7 @@ final readonly class ExportBuilder
 
             $this->zipDirectory($workDir, $pendingZip);
             $sha256 = hash_file('sha256', $pendingZip);
-            if ($sha256 === false || $sha256 === '') {
+            if ($sha256 === false) {
                 throw new RuntimeException('Could not compute package sha256');
             }
 
@@ -161,7 +162,7 @@ final readonly class ExportBuilder
                 'sha256' => $sha256,
                 'manifest' => $manifest,
             ];
-        } catch (Exception $e) {
+        } catch (SqlQueryException | RuntimeException | InvalidArgumentException | JsonException $e) {
             if (is_file($pendingZip)) {
                 @unlink($pendingZip);
             }
@@ -201,7 +202,7 @@ final readonly class ExportBuilder
      */
     public function resolveAbsolutePath(array $exportRow): string
     {
-        $storagePath = trim((string) ($exportRow['storage_path'] ?? ''));
+        $storagePath = trim(DbRow::str($exportRow['storage_path'] ?? null));
         if ($storagePath === '') {
             throw new RuntimeException('Export has no storage path');
         }
@@ -248,11 +249,11 @@ final readonly class ExportBuilder
         }
 
         $requestPid = $request['pid'] ?? null;
-        if ($requestPid !== null && $requestPid !== '' && (int) $requestPid !== $pid) {
+        if ($requestPid !== null && $requestPid !== '' && DbRow::int($requestPid) !== $pid) {
             throw new InvalidArgumentException('Request patient does not match export pid');
         }
 
-        if ((int) ($request['identity_verified'] ?? 0) !== 1) {
+        if (DbRow::int($request['identity_verified'] ?? null) !== 1) {
             throw new InvalidArgumentException(
                 'Identity must be verified on the access request before generating an export'
             );
@@ -319,7 +320,7 @@ final readonly class ExportBuilder
 
         try {
             $available = QueryUtils::listTableFields('patient_data');
-        } catch (Exception) {
+        } catch (SqlQueryException) {
             return ['written' => false, 'rows' => 0];
         }
 
@@ -461,11 +462,13 @@ final readonly class ExportBuilder
             foreach ($typedRows as $row) {
                 $line = [];
                 foreach ($columns as $col) {
-                    $value = $row[$col] ?? '';
-                    if (is_bool($value)) {
+                    $value = $row[$col] ?? null;
+                    if ($value === null) {
+                        $line[] = '';
+                    } elseif (is_bool($value)) {
                         $line[] = $value ? '1' : '0';
-                    } elseif (is_scalar($value) || $value === null) {
-                        $line[] = $value === null ? '' : (string) $value;
+                    } elseif (is_scalar($value)) {
+                        $line[] = DbRow::str($value);
                     } else {
                         $line[] = json_encode($value, JSON_THROW_ON_ERROR);
                     }
@@ -602,7 +605,7 @@ final readonly class ExportBuilder
                 [$table]
             );
             return $rows !== [];
-        } catch (Exception) {
+        } catch (SqlQueryException) {
             return false;
         }
     }
