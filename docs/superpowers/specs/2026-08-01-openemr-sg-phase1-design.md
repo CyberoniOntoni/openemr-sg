@@ -1,10 +1,10 @@
 # OpenEMR-SG Phase 1 Design: Solo GP Cash Clinic
 
-**Date:** 2026-08-01  
-**Status:** Draft for review  
-**Product:** [CyberoniOntoni/openemr-sg](https://github.com/CyberoniOntoni/openemr-sg)  
-**Upstream:** [openemr/openemr](https://github.com/openemr/openemr)  
-**Target market:** Singapore solo / small private GP clinic  
+**Date:** 2026-08-01
+**Status:** Draft for review
+**Product:** [CyberoniOntoni/openemr-sg](https://github.com/CyberoniOntoni/openemr-sg)
+**Upstream:** [openemr/openemr](https://github.com/openemr/openemr)
+**Target market:** Singapore solo / small private GP clinic
 
 ---
 
@@ -23,12 +23,12 @@ Deliver a usable **front desk + simple cash clinic** on an OpenEMR fork adapted 
 
 Explicitly **out of scope**:
 
-- CHAS, MediSave, CDMP, Healthier SG claim rails  
-- NEHR / Health Information Act (HIA) contribution and Synapxe HIMS certification  
-- Full PDPA suite (consent registry, retention automation, DSAR portal) — deferred  
-- Multi-site / enterprise group practice complexity  
-- Multi-rate GST / GST-exempt mixed lines  
-- Hard-fork rewrites of core OpenEMR billing  
+- CHAS, MediSave, CDMP, Healthier SG claim rails
+- NEHR / Health Information Act (HIA) contribution and Synapxe HIMS certification
+- Full PDPA suite (consent registry, retention automation, DSAR portal) — deferred
+- Multi-site / enterprise group practice complexity
+- Multi-rate GST / GST-exempt mixed lines
+- Hard-fork rewrites of core OpenEMR billing
 
 ### 1.3 Success criteria (definition of done)
 
@@ -90,13 +90,13 @@ openemr-sg (fork of openemr 8.2.x)
 
 ### 3.1 Install defaults (Singapore clinic)
 
-- Currency: **SGD**  
-- Timezone: **Asia/Singapore**  
-- Country default: **SG**  
-- Payment methods: Cash, PayNow, NETS, Card, Cheque, Other  
-- GST rate: configurable, default **9%**  
-- GST mode default: inclusive **or** exclusive (clinic setting)  
-- Fee schedule seeds: Consultation, Follow-up, Procedure, Dressing, Medical certificate, Misc  
+- Currency: **SGD**
+- Timezone: **Asia/Singapore**
+- Country default: **SG**
+- Payment methods: Cash, PayNow, NETS, Card, Cheque, Other
+- GST rate: configurable, default **9%**
+- GST mode default: inclusive **or** exclusive (clinic setting)
+- Fee schedule seeds: Consultation, Follow-up, Procedure, Dressing, Medical certificate, Misc
 
 ---
 
@@ -115,20 +115,20 @@ Additive changes. Prefer SG tables + lists over rewriting core patient/billing s
 
 **Validation rules:**
 
-- **NRIC/FIN:** format + checksum (public algorithm); reject on save unless override + reason.  
-- **Passport/Other:** non-empty + reasonable length/charset only.  
-- **Uniqueness:** configurable unique check among active patients for validated NRIC/FIN (default: warn on duplicate; optional hard block).  
+- **NRIC/FIN:** format + checksum (public algorithm); reject on save unless override + reason.
+- **Passport/Other:** non-empty + reasonable length/charset only.
+- **Uniqueness:** configurable unique check among active patients for validated NRIC/FIN (default: warn on duplicate; optional hard block).
 
 **Display:**
 
-- Lists/search UI: may mask (e.g. show last 4 + letter) in future; **Phase 1 default: full ID on paper receipt; full ID in clinical edit forms; search accepts full ID.**  
+- Lists/search UI: may mask (e.g. show last 4 + letter) in future; **Phase 1 default: full ID on paper receipt; full ID in clinical edit forms; search accepts full ID.**
 
 ### 4.2 Address / contact
 
-- Country default `SG`  
-- Postal code: 6-digit pattern  
-- Unit no. optional (`#12-34`) in address line 2 or dedicated field  
-- Mobile: accept `8/9xxxxxxx` and `+65…`  
+- Country default `SG`
+- Postal code: 6-digit pattern
+- Unit no. optional (`#12-34`) in address line 2 or dedicated field
+- Mobile: accept `8/9xxxxxxx` and `+65…`
 
 ### 4.3 Clinic billing config
 
@@ -192,14 +192,14 @@ Patient finder must support **any of** the following in one search box:
 
 **UI**
 
-- Placeholder: `Name, NRIC/FIN, or phone`  
-- Empty state: `No patient with that NRIC or phone.` (when query looks like ID/phone)  
+- Placeholder: `Name, NRIC/FIN, or phone`
+- Empty state: `No patient with that NRIC or phone.` (when query looks like ID/phone)
 
 **Implementation**
 
-- `src/Singapore/Search/PatientSearch.php`  
-- Thin hook into patient finder query path  
-- Indexes: `sg_id_number`; phone columns used for match (and/or normalized phone column if needed for performance)  
+- `src/Singapore/Search/PatientSearch.php`
+- Thin hook into patient finder query path
+- Indexes: `sg_id_number`; phone columns used for match (and/or normalized phone column if needed for performance)
 
 **Phase 1 scope note:** exact full NRIC/FIN match only (no last-4 partial search unless added later).
 
@@ -209,32 +209,32 @@ Patient finder must support **any of** the following in one search box:
 
 ### 6.1 Patient register / edit
 
-- ID type + ID number near top (**required**)  
-- Live validate NRIC/FIN; clear pass/fail message  
-- Override checkbox + reason if invalid but must save  
-- Search: name, DOB, **NRIC/FIN**, **phone**  
+- ID type + ID number near top (**required**)
+- Live validate NRIC/FIN; clear pass/fail message
+- Override checkbox + reason if invalid but must save
+- Search: name, DOB, **NRIC/FIN**, **phone**
 
 ### 6.2 Visit cash flow (happy path)
 
-1. Find or create patient (including by NRIC or phone)  
-2. Check-in / open encounter (stock calendar acceptable)  
-3. **Add charges** (fee items, qty, price; GST auto)  
-4. **Take payment** (method + amount; full pay)  
-5. **Print/download receipt**  
+1. Find or create patient (including by NRIC or phone)
+2. Check-in / open encounter (stock calendar acceptable)
+3. **Add charges** (fee items, qty, price; GST auto)
+4. **Take payment** (method + amount; full pay)
+5. **Print/download receipt**
 
 ### 6.3 Receipt layout
 
-- Clinic name, address, phone  
-- UEN / GST registration (if set)  
-- Patient name + ID  
-- Line items, subtotal, GST, total (SGD)  
-- Payment method, receipt no., datetime, “Paid”  
+- Clinic name, address, phone
+- UEN / GST registration (if set)
+- Patient name + ID
+- Line items, subtotal, GST, total (SGD)
+- Payment method, receipt no., datetime, “Paid”
 
 ### 6.4 Admin → Singapore settings
 
-- UEN, GST registration no., GST %, inclusive/exclusive default  
-- Receipt/invoice prefixes  
-- Toggle: enforce unique NRIC/FIN  
+- UEN, GST registration no., GST %, inclusive/exclusive default
+- Receipt/invoice prefixes
+- Toggle: enforce unique NRIC/FIN
 
 ---
 
@@ -279,16 +279,16 @@ README-SG.md
 
 ## 8. Implementation order
 
-1. Repo hygiene: `upstream` remote, branch from **8.2.0**, `README-SG.md`  
-2. SG skeleton: `src/Singapore/`, `sql/sg/`, test namespace, autoload  
-3. Install defaults: SGD, Asia/Singapore, lists, fee items, GST globals  
-4. Identity: NRIC/FIN + demographics fields + save validation  
-5. **Search: NRIC/FIN + phone (+ name/DOB)**  
-6. Cash billing: fee → pay → `sg_receipt` + sequence  
-7. Receipt print template  
-8. Admin SG settings  
-9. Unit + smoke tests  
-10. Tag `8.2.0-sg.1`  
+1. Repo hygiene: `upstream` remote, branch from **8.2.0**, `README-SG.md`
+2. SG skeleton: `src/Singapore/`, `sql/sg/`, test namespace, autoload
+3. Install defaults: SGD, Asia/Singapore, lists, fee items, GST globals
+4. Identity: NRIC/FIN + demographics fields + save validation
+5. **Search: NRIC/FIN + phone (+ name/DOB)**
+6. Cash billing: fee → pay → `sg_receipt` + sequence
+7. Receipt print template
+8. Admin SG settings
+9. Unit + smoke tests
+10. Tag `8.2.0-sg.1`
 
 ---
 
@@ -342,8 +342,8 @@ No CHAS/NEHR tests in Phase 1.
 
 ## 13. Approval
 
-- Architecture (section 3 in design discussion): **approved**  
-- Data model + screens (section 2): **approved** with search-by-NRIC/phone added  
-- Implementation order + files (section 3): **approved**  
+- Architecture (section 3 in design discussion): **approved**
+- Data model + screens (section 2): **approved** with search-by-NRIC/phone added
+- Implementation order + files (section 3): **approved**
 
 **Next step after user review of this file:** write implementation plan via writing-plans skill, then implement on branch `sg/phase-1-cash-clinic`.

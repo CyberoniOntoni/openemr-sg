@@ -1,10 +1,10 @@
 # OpenEMR-SG Phase 2 Design: PDPA Tooling for Solo GP
 
-**Date:** 2026-08-01  
-**Status:** Draft for review  
-**Product:** [CyberoniOntoni/openemr-sg](https://github.com/CyberoniOntoni/openemr-sg)  
-**Depends on:** Phase 1 cash clinic (`docs/superpowers/specs/2026-08-01-openemr-sg-phase1-design.md`)  
-**Target market:** Singapore solo / small private GP clinic  
+**Date:** 2026-08-01
+**Status:** Draft for review
+**Product:** [CyberoniOntoni/openemr-sg](https://github.com/CyberoniOntoni/openemr-sg)
+**Depends on:** Phase 1 cash clinic (`docs/superpowers/specs/2026-08-01-openemr-sg-phase1-design.md`)
+**Target market:** Singapore solo / small private GP clinic
 
 ---
 
@@ -22,14 +22,14 @@ Deliver **in-product PDPA process tooling** so a solo GP clinic can:
 
 ### 1.2 Non-goals
 
-- Legal advice, DPO appointment, or a “PDPA certified / compliant” product claim  
-- Auto-notification to PDPC or affected individuals  
-- Patient portal self-service DSAR  
-- NEHR / Health Information Act contribution  
-- CHAS / MediSave / Healthier SG claims  
-- Full chart dump of every form/blob  
-- Automatic hard-delete of medical records  
-- Multi-site enterprise DLP / SIEM  
+- Legal advice, DPO appointment, or a “PDPA certified / compliant” product claim
+- Auto-notification to PDPC or affected individuals
+- Patient portal self-service DSAR
+- NEHR / Health Information Act contribution
+- CHAS / MediSave / Healthier SG claims
+- Full chart dump of every form/blob
+- Automatic hard-delete of medical records
+- Multi-site enterprise DLP / SIEM
 - Encryption KMS productization (document hosting practices only)
 
 ### 1.3 Success criteria (definition of done)
@@ -117,10 +117,10 @@ tests/Tests/Isolated/Singapore/Pdpa/
 
 **Principles**
 
-- Consent is **append-only** events; current state = latest event per `(pid, purpose_code)`.  
-- Clinical records are **never hard-deleted** by automation.  
-- Marketing requires **explicit opt-in** (never pre-checked).  
-- Care purposes may be pre-checked for treatment/billing; still recorded as events.  
+- Consent is **append-only** events; current state = latest event per `(pid, purpose_code)`.
+- Clinical records are **never hard-deleted** by automation.
+- Marketing requires **explicit opt-in** (never pre-checked).
+- Care purposes may be pre-checked for treatment/billing; still recorded as events.
 - Breach “notify by” dates are **display guidance**, not workflow automation to regulators.
 
 ---
@@ -201,11 +201,11 @@ Optional: `sg_pdpa_request_status_log` for status transitions (who/when/from/to)
 
 **Minimum package sections**
 
-1. Demographics (including SG ID type/number as stored)  
-2. Consent event history  
-3. Encounters list (date, provider, reason if available)  
-4. `sg_receipt` summary if Phase 1 present  
-5. Structured allergies / meds / problems if readily available from OpenEMR  
+1. Demographics (including SG ID type/number as stored)
+2. Consent event history
+3. Encounters list (date, provider, reason if available)
+4. `sg_receipt` summary if Phase 1 present
+5. Structured allergies / meds / problems if readily available from OpenEMR
 
 UI must list **what is included / not included** (e.g. free-text form blobs may be omitted in Phase 2).
 
@@ -253,16 +253,16 @@ UI must list **what is included / not included** (e.g. free-text form blobs may 
 
 **Fixed checklist items (Phase 2):**
 
-1. Contain / stop ongoing leak  
-2. Preserve logs and evidence  
-3. Identify personal data categories  
-4. Estimate number of individuals  
-5. Assess risk of significant harm  
-6. Decide whether PDPC notification required  
-7. Decide whether individual notification required  
-8. Record decision date/time  
-9. Assign incident lead  
-10. Plan remediation / lessons  
+1. Contain / stop ongoing leak
+2. Preserve logs and evidence
+3. Identify personal data categories
+4. Estimate number of individuals
+5. Assess risk of significant harm
+6. Decide whether PDPC notification required
+7. Decide whether individual notification required
+8. Record decision date/time
+9. Assign incident lead
+10. Plan remediation / lessons
 
 ---
 
@@ -270,10 +270,10 @@ UI must list **what is included / not included** (e.g. free-text form blobs may 
 
 ### 6.1 Consent capture
 
-1. Front desk opens registration or patient PDPA panel.  
-2. System shows **active policy** summary (+ link if any).  
-3. Care purposes pre-checked per config; marketing unchecked.  
-4. On save: write `grant`/`refuse` events with policy snapshot and staff id.  
+1. Front desk opens registration or patient PDPA panel.
+2. System shows **active policy** summary (+ link if any).
+3. Care purposes pre-checked per config; marketing unchecked.
+4. On save: write `grant`/`refuse` events with policy snapshot and staff id.
 
 ### 6.2 Withdraw (e.g. marketing)
 
@@ -281,10 +281,10 @@ Staff opens patient PDPA panel → withdraw purpose → append `withdraw` event.
 
 ### 6.3 Access request
 
-1. Create request (`received`).  
-2. Verify identity → `identity_verified`.  
-3. `in_progress` → run export → attach `export_id`.  
-4. `fulfilled` or `refused` with notes.  
+1. Create request (`received`).
+2. Verify identity → `identity_verified`.
+3. `in_progress` → run export → attach `export_id`.
+4. `fulfilled` or `refused` with notes.
 5. Desk highlights **overdue** when `now > due_at` and not closed.
 
 ### 6.4 Correction request
@@ -321,10 +321,10 @@ Registration: consent block on create (thin hook / post-save redirect or embedde
 
 ## 8. Security
 
-- Authenticated downloads only for exports; prefer storage outside web root.  
-- Breach list restricted to admin-class ACL.  
-- CSRF on all POSTs; escape all output.  
-- Prefer writing OpenEMR event audit log on consent grant/withdraw, request status change, export create, breach create/close.  
+- Authenticated downloads only for exports; prefer storage outside web root.
+- Breach list restricted to admin-class ACL.
+- CSRF on all POSTs; escape all output.
+- Prefer writing OpenEMR event audit log on consent grant/withdraw, request status change, export create, breach create/close.
 - Export generation should require verified identity when linked to an access request (enforce in service).
 
 ---
@@ -376,16 +376,16 @@ README-SG.md  # PDPA section + disclaimer
 
 ## 10. Implementation order
 
-1. SQL foundations (policy, consent, purposes, settings)  
-2. `ConsentService` + unit tests  
-3. Admin policy + PDPA settings UI  
-4. Registration/patient consent capture UI + thin hooks  
-5. Access/correction request desk  
-6. Export builder + download  
-7. Retention policy + candidate queue + decisions  
-8. Breach workbook  
-9. Menu, ACL, audit polish  
-10. Docs, smoke checklist; tag `8.2.0-sg.2` after smoke  
+1. SQL foundations (policy, consent, purposes, settings)
+2. `ConsentService` + unit tests
+3. Admin policy + PDPA settings UI
+4. Registration/patient consent capture UI + thin hooks
+5. Access/correction request desk
+6. Export builder + download
+7. Retention policy + candidate queue + decisions
+8. Breach workbook
+9. Menu, ACL, audit polish
+10. Docs, smoke checklist; tag `8.2.0-sg.2` after smoke
 
 ---
 
@@ -432,8 +432,8 @@ README-SG.md  # PDPA section + disclaimer
 
 ## 14. Approval
 
-- Architecture (section 1): **approved**  
-- Data model + workflows + screens (section 2): **approved**  
-- Implementation order + files + DoD (section 3): **approved**  
+- Architecture (section 1): **approved**
+- Data model + workflows + screens (section 2): **approved**
+- Implementation order + files + DoD (section 3): **approved**
 
 **Next step after user review of this file:** write implementation plan via writing-plans skill, then implement on branch `sg/phase-2-pdpa`.

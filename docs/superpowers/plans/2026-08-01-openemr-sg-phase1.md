@@ -519,7 +519,7 @@ git commit -m "feat(sg): add GST inclusive/exclusive calculation"
 - Create: `tests/Tests/Isolated/Singapore/Billing/ReceiptNumberTest.php`
 
 **Interfaces:**
-- Produces: `ReceiptNumber::format(string $prefix, int $seq, ?int $year = null): string`  
+- Produces: `ReceiptNumber::format(string $prefix, int $seq, ?int $year = null): string`
   Example: `RCP` + `2026` + `000123` → `RCP-2026-000123`
 
 - [ ] **Step 1–4: Test, implement, pass, commit**
@@ -848,7 +848,7 @@ git commit -m "feat(sg): scaffold oe-module-singapore"
 **Files:**
 - Modify: `interface/modules/custom_modules/oe-module-singapore/src/Bootstrap.php`
 - Create: `interface/modules/custom_modules/oe-module-singapore/src/PatientIdentityListener.php`
-- Create: layout instructions or SQL seed for DEM fields (layout_options) for `sg_id_type`, `sg_id_number`  
+- Create: layout instructions or SQL seed for DEM fields (layout_options) for `sg_id_type`, `sg_id_number`
   Path: extend `sql/sg/001_sg_patient_identity.sql` with `layout_options` rows for form_id `DEM`
 
 **Interfaces:**
@@ -949,10 +949,10 @@ Keep change as small as possible; comment `// OpenEMR-SG`.
 
 - [ ] **Step 4: Manual smoke**
 
-- Patient A: NRIC valid, phone `91234567`  
-- Search NRIC → 1 hit  
-- Search `91234567` → 1 hit  
-- Search name → hit  
+- Patient A: NRIC valid, phone `91234567`
+- Search NRIC → 1 hit
+- Search `91234567` → 1 hit
+- Search name → hit
 
 - [ ] **Step 5: Commit**
 
@@ -1013,7 +1013,7 @@ Payment methods list `sg_payment_method`: Cash, PayNow, NETS, Card, Cheque, Othe
 
 `Defaults::applyGlobals(): void` sets if writable:
 
-- `$GLOBALS` keys via `globals` table: `gbl_currency_symbol` = `$`, `currency_decimals` = 2, timezone Asia/Singapore if global exists  
+- `$GLOBALS` keys via `globals` table: `gbl_currency_symbol` = `$`, `currency_decimals` = 2, timezone Asia/Singapore if global exists
 - Document manual Admin → Config for any globals not safely auto-set
 
 - [ ] **Step 1–2: Write SQL + Defaults class; commit**
@@ -1067,16 +1067,16 @@ Use OpenEMR `sqlQuery` / `sqlStatement` / transaction helpers already in codebas
 
 Create `interface/modules/custom_modules/oe-module-singapore/public/cash_pay.php`:
 
-- Inputs: pid, encounter, amount, payment_method, optional fee code  
-- On POST: call ReceiptService::issue  
-- Redirect to receipt print  
+- Inputs: pid, encounter, amount, payment_method, optional fee code
+- On POST: call ReceiptService::issue
+- Redirect to receipt print
 
 Also create simple “add charge + pay” using existing fee sheet if faster: document path **Fees → Fee Sheet** then SG Pay page for receipt.
 
-Phase 1 acceptable UX:  
-1. Open encounter  
-2. Fee sheet add code  
-3. Module page **SG Cash Receipt** pulls encounter balance or manual amount  
+Phase 1 acceptable UX:
+1. Open encounter
+2. Fee sheet add code
+3. Module page **SG Cash Receipt** pulls encounter balance or manual amount
 
 - [ ] **Step 3: Commit**
 
@@ -1089,13 +1089,13 @@ git commit -m "feat(sg): issue GST receipts with sequential numbers"
 ### Task 13: Receipt print template
 
 **Files:**
-- Create: `interface/modules/custom_modules/oe-module-singapore/templates/receipt_print.html.twig`  
+- Create: `interface/modules/custom_modules/oe-module-singapore/templates/receipt_print.html.twig`
   OR plain PHP `public/receipt_print.php`
 
 **Content:** clinic name (from `$GLOBALS` / facility), address, UEN, GST reg, patient name, `sg_id_number`, lines, subtotal, GST, total SGD, payment method, receipt_no, issued_at.
 
-- [ ] **Step 1: Implement print CSS friendly A4/A5**  
-- [ ] **Step 2: Manual print smoke**  
+- [ ] **Step 1: Implement print CSS friendly A4/A5**
+- [ ] **Step 2: Manual print smoke**
 - [ ] **Step 3: Commit**
 
 ```bash
@@ -1112,7 +1112,7 @@ git commit -m "feat(sg): printable GST receipt"
 
 **Fields:** UEN, GST reg no, GST rate, gst_mode select, receipt_prefix, unique NRIC toggle (`sg_unique_nric` setting).
 
-- [ ] **Step 1: CRUD against `sg_clinic_settings`**  
+- [ ] **Step 1: CRUD against `sg_clinic_settings`**
 - [ ] **Step 2: Commit**
 
 ```bash
@@ -1137,14 +1137,14 @@ Expected: all PASS.
 
 - [ ] **Step 2: Docker smoke checklist**
 
-1. Fresh install OpenEMR 8.2  
-2. Apply `sql/sg/*.sql` in order  
-3. Enable `oe-module-singapore`  
-4. Set UEN + GST in admin  
-5. Register patient NRIC + phone  
-6. Search by NRIC; search by phone  
-7. Encounter + fee + cash receipt print  
-8. Confirm receipt_no increments  
+1. Fresh install OpenEMR 8.2
+2. Apply `sql/sg/*.sql` in order
+3. Enable `oe-module-singapore`
+4. Set UEN + GST in admin
+5. Register patient NRIC + phone
+6. Search by NRIC; search by phone
+7. Encounter + fee + cash receipt print
+8. Confirm receipt_no increments
 
 - [ ] **Step 3: Tag**
 
@@ -1180,10 +1180,10 @@ git commit -m "docs(sg): Phase 1 install and smoke notes"
 
 ## Placeholder / consistency scan
 
-- No TBD steps left.  
-- Class names consistent: `NricFin`, `Phone`, `Gst`, `ReceiptNumber`, `ReceiptService`, `PatientSearch`.  
-- Settings table: `sg_clinic_settings`.  
-- Receipt table: `sg_receipt`.  
+- No TBD steps left.
+- Class names consistent: `NricFin`, `Phone`, `Gst`, `ReceiptNumber`, `ReceiptService`, `PatientSearch`.
+- Settings table: `sg_clinic_settings`.
+- Receipt table: `sg_receipt`.
 
 ---
 
@@ -1193,7 +1193,7 @@ Plan complete and saved to `docs/superpowers/plans/2026-08-01-openemr-sg-phase1.
 
 **Two execution options:**
 
-1. **Subagent-Driven (recommended)** — fresh subagent per task, review between tasks, fast iteration  
-2. **Inline Execution** — run tasks in this session with executing-plans and checkpoints  
+1. **Subagent-Driven (recommended)** — fresh subagent per task, review between tasks, fast iteration
+2. **Inline Execution** — run tasks in this session with executing-plans and checkpoints
 
 **Which approach?**

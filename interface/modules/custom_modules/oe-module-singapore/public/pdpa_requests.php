@@ -15,13 +15,13 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../../../globals.php';
 
+use InvalidArgumentException;
 use OpenEMR\Common\Acl\AccessDeniedHelper;
 use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Common\Csrf\CsrfUtils;
 use OpenEMR\Common\Session\SessionWrapperFactory;
 use OpenEMR\Core\Header;
 use OpenEMR\Singapore\Pdpa\Access\RequestRepository;
-use InvalidArgumentException;
 use Throwable;
 
 $session = SessionWrapperFactory::getInstance()->getActiveSession();
@@ -489,11 +489,12 @@ if ($editRow !== null) {
                         <div class="col-md-3 form-group mb-3">
                             <label for="pid"><?php echo xlt('Patient ID'); ?></label>
                             <input type="number" class="form-control" id="pid" name="pid" min="1"
-                                   value="<?php echo attr(
-                                       $editRow['pid'] !== null && $editRow['pid'] !== ''
-                                           ? (string) $editRow['pid']
-                                           : ''
-                                   ); ?>" />
+                                   value="<?php
+                                    $editPidVal = ($editRow['pid'] !== null && $editRow['pid'] !== '')
+                                        ? (string) $editRow['pid']
+                                        : '';
+                                    echo attr($editPidVal);
+                                    ?>" />
                         </div>
                         <div class="col-md-3 form-group mb-3">
                             <label for="requester_name"><?php echo xlt('Requester name'); ?></label>
@@ -612,9 +613,7 @@ if ($editRow !== null) {
                                 <?php echo xlt('Linked export ID'); ?>:
                                 <strong><?php echo text((string) $linkedExportId); ?></strong>
                                 —
-                                <a href="pdpa_export.php?action=download&amp;export_id=<?php echo attr_url(
-                                    (string) $linkedExportId
-                                ); ?>"
+                                <a href="pdpa_export.php?action=download&amp;export_id=<?php echo attr_url((string) $linkedExportId); ?>"
                                    onclick="top.restoreSession()">
                                     <?php echo xlt('Download'); ?>
                                 </a>
@@ -622,9 +621,7 @@ if ($editRow !== null) {
                         <?php } ?>
                         <?php if ($exportVerified) { ?>
                             <a class="btn btn-outline-primary btn-sm"
-                               href="pdpa_export.php?pid=<?php echo attr_url((string) $exportPid); ?>&amp;request_id=<?php
-                                    echo attr_url((string) $editId);
-                               ?>"
+                               href="pdpa_export.php?pid=<?php echo attr_url((string) $exportPid); ?>&amp;request_id=<?php echo attr_url((string) $editId); ?>"
                                onclick="top.restoreSession()">
                                 <?php echo xlt('Generate / manage export package'); ?>
                             </a>
@@ -747,23 +744,21 @@ if ($editRow !== null) {
                                             <span class="badge badge-danger"><?php echo xlt('Overdue'); ?></span>
                                         <?php } ?>
                                     </td>
-                                    <td><?php echo text(
-                                        $row['pid'] !== null && $row['pid'] !== ''
-                                            ? (string) $row['pid']
-                                            : '—'
-                                    ); ?></td>
+                                    <td><?php
+                                    $rowPid = ($row['pid'] !== null && $row['pid'] !== '')
+                                        ? (string) $row['pid']
+                                        : '—';
+                                    echo text($rowPid);
+                                    ?></td>
                                     <td><?php echo text((string) ($row['requester_name'] ?? '')); ?></td>
                                     <td><?php echo text((string) ($row['received_at'] ?? '')); ?></td>
                                     <td><?php echo text($due); ?></td>
-                                    <td><?php echo text(
-                                        ((int) ($row['identity_verified'] ?? 0) === 1)
-                                            ? xl('Yes')
-                                            : xl('No')
-                                    ); ?></td>
+                                    <td><?php
+                                    $idYes = ((int) ($row['identity_verified'] ?? 0) === 1) ? xl('Yes') : xl('No');
+                                    echo text($idYes);
+                                    ?></td>
                                     <td>
-                                        <a href="pdpa_requests.php?id=<?php echo attr(
-                                            (string) ($row['id'] ?? '')
-                                        ); ?>"
+                                        <a href="pdpa_requests.php?id=<?php echo attr((string) ($row['id'] ?? '')); ?>"
                                            onclick="top.restoreSession()">
                                             <?php echo xlt('Open'); ?>
                                         </a>
@@ -795,9 +790,7 @@ if ($editRow !== null) {
                         <div class="col-md-3 form-group mb-3">
                             <label for="create_pid"><?php echo xlt('Patient ID'); ?></label>
                             <input type="number" class="form-control" id="create_pid" name="pid" min="1"
-                                   value="<?php echo attr(
-                                       $createForm['pid'] !== null ? (string) $createForm['pid'] : ''
-                                   ); ?>" />
+                                   value="<?php echo attr($createForm['pid'] !== null ? (string) $createForm['pid'] : ''); ?>" />
                             <small class="form-text text-muted">
                                 <?php echo xlt('Optional until the patient is matched.'); ?>
                             </small>
@@ -805,9 +798,7 @@ if ($editRow !== null) {
                         <div class="col-md-3 form-group mb-3">
                             <label for="received_at"><?php echo xlt('Received at'); ?></label>
                             <input type="datetime-local" class="form-control" id="received_at" name="received_at"
-                                   value="<?php echo attr(
-                                       (string) ($createForm['received_at'] ?? date('Y-m-d\TH:i'))
-                                   ); ?>" />
+                                   value="<?php echo attr((string) ($createForm['received_at'] ?? date('Y-m-d\TH:i'))); ?>" />
                         </div>
                         <div class="col-md-3 form-group mb-3">
                             <label for="create_relationship"><?php echo xlt('Relationship'); ?></label>

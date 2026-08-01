@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../../../globals.php';
 
+use InvalidArgumentException;
 use OpenEMR\Common\Acl\AccessDeniedHelper;
 use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Common\Csrf\CsrfUtils;
@@ -22,7 +23,6 @@ use OpenEMR\Common\Session\SessionWrapperFactory;
 use OpenEMR\Core\Header;
 use OpenEMR\Singapore\Pdpa\Retention\RetentionQueue;
 use OpenEMR\Singapore\Pdpa\Settings\PdpaSettings;
-use InvalidArgumentException;
 use Throwable;
 
 $session = SessionWrapperFactory::getInstance()->getActiveSession();
@@ -166,16 +166,18 @@ $anchorMode = PdpaSettings::getRetentionAnchor();
                             $pid = (int) ($c['pid'] ?? 0);
                             $reason = (string) ($c['reason'] ?? '');
                             $prior = $c['latest_action'] ?? null;
+                            $lastEnc = ($c['last_encounter'] !== null && $c['last_encounter'] !== '')
+                                ? (string) $c['last_encounter']
+                                : '—';
+                            $priorLabel = ($prior !== null && $prior !== '') ? (string) $prior : '—';
+                            $csrfTok = CsrfUtils::collectCsrfToken(session: $session);
+                            $pidAttr = (string) $pid;
                             ?>
                             <tr>
                                 <td><?php echo text((string) $pid); ?></td>
                                 <td><?php echo text((string) ($c['name'] ?? '')); ?></td>
                                 <td><?php echo text((string) ($c['nric'] ?? '')); ?></td>
-                                <td><?php echo text(
-                                    $c['last_encounter'] !== null && $c['last_encounter'] !== ''
-                                        ? (string) $c['last_encounter']
-                                        : '—'
-                                ); ?></td>
+                                <td><?php echo text($lastEnc); ?></td>
                                 <td><?php echo text((string) ($c['anchor_date'] ?? '')); ?></td>
                                 <td>
                                     <?php if ($reason === 'paediatric') { ?>
@@ -184,24 +186,20 @@ $anchorMode = PdpaSettings::getRetentionAnchor();
                                         <span class="badge badge-secondary"><?php echo xlt('adult'); ?></span>
                                     <?php } ?>
                                 </td>
-                                <td><?php echo text(
-                                    $prior !== null && $prior !== '' ? (string) $prior : '—'
-                                ); ?></td>
+                                <td><?php echo text($priorLabel); ?></td>
                                 <td class="align-middle">
                                     <form method="post" action="pdpa_retention.php"
                                           class="form-inline flex-wrap align-items-end">
                                         <input type="hidden" name="csrf_token_form"
-                                               value="<?php echo attr(
-                                                   CsrfUtils::collectCsrfToken(session: $session)
-                                               ); ?>" />
+                                               value="<?php echo attr($csrfTok); ?>" />
                                         <input type="hidden" name="pid"
-                                               value="<?php echo attr((string) $pid); ?>" />
+                                               value="<?php echo attr($pidAttr); ?>" />
                                         <label class="sr-only"
-                                               for="action_<?php echo attr((string) $pid); ?>">
+                                               for="action_<?php echo attr($pidAttr); ?>">
                                             <?php echo xlt('Action'); ?>
                                         </label>
                                         <select class="form-control form-control-sm mr-1 mb-1"
-                                                id="action_<?php echo attr((string) $pid); ?>"
+                                                id="action_<?php echo attr($pidAttr); ?>"
                                                 name="action" required>
                                             <option value="<?php echo attr(RetentionQueue::ACTION_HOLD); ?>">
                                                 <?php echo xlt('Hold'); ?>
@@ -209,9 +207,7 @@ $anchorMode = PdpaSettings::getRetentionAnchor();
                                             <option value="<?php echo attr(RetentionQueue::ACTION_KEEP); ?>">
                                                 <?php echo xlt('Keep'); ?>
                                             </option>
-                                            <option value="<?php echo attr(
-                                                RetentionQueue::ACTION_READY_TO_ARCHIVE
-                                            ); ?>">
+                                            <option value="<?php echo attr(RetentionQueue::ACTION_READY_TO_ARCHIVE); ?>">
                                                 <?php echo xlt('Ready to archive'); ?>
                                             </option>
                                         </select>

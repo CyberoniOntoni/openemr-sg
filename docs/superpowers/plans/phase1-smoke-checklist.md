@@ -35,7 +35,7 @@ Use this after a fresh enablement (see `README-SG.md`). Mark each item only when
 7. [ ] **Search by NRIC** in patient finder → patient found
 8. [ ] **Search by phone** in patient finder → patient found
 9. [ ] Open **encounter** + add **fee** (Fee Sheet / `SGFEE` item)
-10. [ ] Issue cash receipt via  
+10. [ ] Issue cash receipt via
     `interface/modules/custom_modules/oe-module-singapore/public/cash_pay.php?pid=…&encounter=…`
 11. [ ] **Print receipt** loads (`receipt_print.php?id=…`) with:
     - [ ] Clinic name / address

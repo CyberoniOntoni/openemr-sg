@@ -18,7 +18,7 @@ Singapore adaptation of OpenEMR for solo / small private GP clinics.
 - **Retention review queue** (human hold / keep / archive decisions only)
 - **Data breach incident workbook** with fixed checklist and guidance-only notifiability fields
 
-**Patient consent UI:** Patient summary → **PDPA → Consent panel** (not a separate Admin menu item).  
+**Patient consent UI:** Patient summary → **PDPA → Consent panel** (not a separate Admin menu item).
 **Admin menus:** Admin → **Singapore clinic** → PDPA policy, settings, requests, export, retention, breaches.
 
 ### Disclaimer
@@ -111,7 +111,7 @@ Clinic-specific values (UEN, GST reg, rate/mode, receipt prefix) are **not** in 
 
 ### 5. Admin → Singapore clinic settings
 
-**Admin → Singapore clinic**  
+**Admin → Singapore clinic**
 URL: `/interface/modules/custom_modules/oe-module-singapore/public/admin_settings.php`
 
 Configure at least:

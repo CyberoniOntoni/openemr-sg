@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../../../globals.php';
 
+use InvalidArgumentException;
 use OpenEMR\Common\Acl\AccessDeniedHelper;
 use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Common\Csrf\CsrfUtils;
@@ -22,7 +23,6 @@ use OpenEMR\Common\Session\SessionWrapperFactory;
 use OpenEMR\Core\Header;
 use OpenEMR\Singapore\Pdpa\Breach\BreachChecklist;
 use OpenEMR\Singapore\Pdpa\Breach\BreachRepository;
-use InvalidArgumentException;
 use Throwable;
 
 $session = SessionWrapperFactory::getInstance()->getActiveSession();

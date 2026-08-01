@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../../../globals.php';
 
+use InvalidArgumentException;
 use OpenEMR\Common\Acl\AccessDeniedHelper;
 use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Common\Csrf\CsrfUtils;
@@ -24,7 +25,6 @@ use OpenEMR\Core\Header;
 use OpenEMR\Singapore\Pdpa\Access\RequestRepository;
 use OpenEMR\Singapore\Pdpa\Export\ExportBuilder;
 use OpenEMR\Singapore\Pdpa\Export\ExportManifest;
-use InvalidArgumentException;
 use Throwable;
 
 $session = SessionWrapperFactory::getInstance()->getActiveSession();
@@ -238,9 +238,7 @@ function loadPatientName(int $pid): ?array
                     <?php if (is_array($lastResult) && !empty($lastResult['export_id'])) { ?>
                         <div class="mt-2">
                             <a class="btn btn-sm btn-success"
-                               href="pdpa_export.php?action=download&amp;export_id=<?php echo attr_url(
-                                   (string) $lastResult['export_id']
-                               ); ?>"
+                               href="pdpa_export.php?action=download&amp;export_id=<?php echo attr_url((string) $lastResult['export_id']); ?>"
                                onclick="top.restoreSession()">
                                 <?php echo xlt('Download package'); ?>
                             </a>
@@ -347,20 +345,19 @@ function loadPatientName(int $pid): ?array
                                 <tr>
                                     <td><?php echo text((string) ($ex['id'] ?? '')); ?></td>
                                     <td><?php echo text((string) ($ex['created_at'] ?? '')); ?></td>
-                                    <td><?php echo text(
-                                        $ex['request_id'] !== null && $ex['request_id'] !== ''
-                                            ? (string) $ex['request_id']
-                                            : '—'
-                                    ); ?></td>
+                                    <td><?php
+                                    $exReq = ($ex['request_id'] !== null && $ex['request_id'] !== '')
+                                        ? (string) $ex['request_id']
+                                        : '—';
+                                    echo text($exReq);
+                                    ?></td>
                                     <td><?php echo text((string) ($ex['created_by'] ?? '')); ?></td>
-                                    <td class="small"><code><?php echo text(
-                                        substr((string) ($ex['sha256'] ?? ''), 0, 16)
-                                        . (strlen((string) ($ex['sha256'] ?? '')) > 16 ? '…' : '')
-                                    ); ?></code></td>
+                                    <td class="small"><code><?php
+                                    $sha = (string) ($ex['sha256'] ?? '');
+                                    echo text(substr($sha, 0, 16) . (strlen($sha) > 16 ? '…' : ''));
+                                    ?></code></td>
                                     <td>
-                                        <a href="pdpa_export.php?action=download&amp;export_id=<?php echo attr_url(
-                                            (string) ($ex['id'] ?? '')
-                                        ); ?>"
+                                        <a href="pdpa_export.php?action=download&amp;export_id=<?php echo attr_url((string) ($ex['id'] ?? '')); ?>"
                                            onclick="top.restoreSession()">
                                             <?php echo xlt('Download'); ?>
                                         </a>

@@ -800,11 +800,11 @@ git commit -m "feat(sg-pdpa): scoped patient data export package"
 
 Logic:
 
-1. Load settings years/age/anchor  
-2. SQL: patients with last encounter date (or reg date)  
-3. PHP filter with RetentionPolicy  
-4. Exclude pid with latest decision action `hold` still active OR keep within review window  
-5. Simple rule: exclude if latest decision is `hold` or `keep` (keep means reviewed — re-list only after new encounter? Phase 2: exclude `hold` and `keep`; include `ready_to_archive` only if re-opened — for v1 exclude all with any decision unless action was clear and years passed again).  
+1. Load settings years/age/anchor
+2. SQL: patients with last encounter date (or reg date)
+3. PHP filter with RetentionPolicy
+4. Exclude pid with latest decision action `hold` still active OR keep within review window
+5. Simple rule: exclude if latest decision is `hold` or `keep` (keep means reviewed — re-list only after new encounter? Phase 2: exclude `hold` and `keep`; include `ready_to_archive` only if re-opened — for v1 exclude all with any decision unless action was clear and years passed again).
 
 **Phase 2 simple rule:** candidates = eligible by policy AND no row in `sg_pdpa_retention_decision` with action `hold` without later release. Even simpler: exclude pid if latest decision is `hold` or `keep`.
 
@@ -860,22 +860,22 @@ git commit -m "feat(sg-pdpa): data breach incident workbook"
 
 Include:
 
-- Apply SQL 010–013 after 001–004  
-- Enable module  
-- Configure PDPA policy before capturing consent  
-- Disclaimer  
-- Non-goals (NEHR, auto-notify, auto-delete)  
-- Tag `8.2.0-sg.2` after smoke only  
+- Apply SQL 010–013 after 001–004
+- Enable module
+- Configure PDPA policy before capturing consent
+- Disclaimer
+- Non-goals (NEHR, auto-notify, auto-delete)
+- Tag `8.2.0-sg.2` after smoke only
 
 - [ ] **Step 2: Smoke checklist**
 
-1. Create active policy  
-2. Capture care grant + marketing refuse  
-3. Withdraw marketing  
-4. Create access request, verify, export, fulfil  
-5. Retention queue shows decision actions  
-6. Create breach, complete checklist, close  
-7. Confirm no delete API/button for clinical purge  
+1. Create active policy
+2. Capture care grant + marketing refuse
+3. Withdraw marketing
+4. Create access request, verify, export, fulfil
+5. Retention queue shows decision actions
+6. Create breach, complete checklist, close
+7. Confirm no delete API/button for clinical purge
 
 - [ ] **Step 3: Run all SG isolated tests**
 
@@ -909,10 +909,10 @@ git commit -m "docs(sg-pdpa): Phase 2 enablement and smoke checklist"
 
 ## Placeholder / consistency scan
 
-- Purpose codes match design.  
-- Due days default 30.  
-- Retention 6 / 21.  
-- Checklist 10 items stable keys.  
+- Purpose codes match design.
+- Due days default 30.
+- Retention 6 / 21.
+- Checklist 10 items stable keys.
 - No auto-delete path in any task.
 
 ---
@@ -923,7 +923,7 @@ Plan complete and saved to `docs/superpowers/plans/2026-08-01-openemr-sg-phase2-
 
 **Two execution options:**
 
-1. **Subagent-Driven (recommended)** — fresh subagent per task, review between tasks  
-2. **Inline Execution** — implement in this session with checkpoints  
+1. **Subagent-Driven (recommended)** — fresh subagent per task, review between tasks
+2. **Inline Execution** — implement in this session with checkpoints
 
 **Which approach?**
