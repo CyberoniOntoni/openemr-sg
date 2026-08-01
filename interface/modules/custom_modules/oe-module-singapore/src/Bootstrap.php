@@ -3,7 +3,7 @@
 /**
  * Singapore GP Clinic module event bootstrap.
  *
- * Registers patient-save and menu listeners. Business logic is filled in later tasks.
+ * Registers patient-save and Admin → Singapore clinic menu listeners.
  *
  * @package   OpenEMR
  * @link      https://www.open-emr.org
@@ -49,6 +49,25 @@ class Bootstrap
 
     public function addMenu(MenuEvent $event): void
     {
-        // Admin → Singapore settings link (Task 14)
+        $menu = $event->getMenu();
+
+        $menuItem = new \stdClass();
+        $menuItem->requirement = 0;
+        $menuItem->target = 'adm0';
+        $menuItem->menu_id = 'sgclinic0';
+        $menuItem->label = xlt('Singapore clinic');
+        $menuItem->url = '/interface/modules/custom_modules/oe-module-singapore/public/admin_settings.php';
+        $menuItem->children = [];
+        $menuItem->acl_req = ['admin', 'super'];
+        $menuItem->global_req = [];
+
+        foreach ($menu as $item) {
+            if (($item->menu_id ?? '') === 'admimg' || ($item->label ?? '') === 'Admin') {
+                $item->children[] = $menuItem;
+                break;
+            }
+        }
+
+        $event->setMenu($menu);
     }
 }
