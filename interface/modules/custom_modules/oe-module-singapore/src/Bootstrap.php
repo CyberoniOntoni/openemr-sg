@@ -156,11 +156,22 @@ class Bootstrap
         ];
         $pdpaExport->global_req = [];
 
+        $pdpaRetention = new \stdClass();
+        $pdpaRetention->requirement = 0;
+        $pdpaRetention->target = 'adm0';
+        $pdpaRetention->menu_id = 'sgpdpa_retention0';
+        $pdpaRetention->label = xlt('PDPA retention');
+        $pdpaRetention->url = $modulePublic . '/pdpa_retention.php';
+        $pdpaRetention->children = [];
+        $pdpaRetention->acl_req = ['admin', 'super'];
+        $pdpaRetention->global_req = [];
+
         $parent->children[] = $clinicSettings;
         $parent->children[] = $pdpaPolicy;
         $parent->children[] = $pdpaSettings;
         $parent->children[] = $pdpaRequests;
         $parent->children[] = $pdpaExport;
+        $parent->children[] = $pdpaRetention;
 
         foreach ($menu as $item) {
             if (($item->menu_id ?? '') === 'admimg' || ($item->label ?? '') === 'Admin') {
