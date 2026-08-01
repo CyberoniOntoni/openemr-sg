@@ -7,7 +7,8 @@
 # connection.
 
 x-includes:
-  node-version: "24"
+  # flex-3.22-php-8.2 ships Node 22; native addons (libxmljs2) must match.
+  node-version: "22"
   redis-sentinel-template: "compose-shared-redis-sentinel/docker-compose.yml"
   selenium-template: "compose-shared-selenium/docker-compose.yml"
   webserver-template: "compose-shared-apache.yml"
