@@ -3,7 +3,7 @@
 /**
  * Singapore GP Clinic module event bootstrap.
  *
- * Registers patient-save and Admin → Singapore clinic submenu listeners.
+ * Registers patient-save, demographics PDPA link, and Admin → Singapore clinic submenu listeners.
  *
  * @package   OpenEMR
  * @link      https://www.open-emr.org
@@ -14,8 +14,10 @@ declare(strict_types=1);
 
 namespace OpenEMR\Modules\SingaporeModule;
 
+use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Events\Patient\BeforePatientCreatedEvent;
 use OpenEMR\Events\Patient\BeforePatientUpdatedEvent;
+use OpenEMR\Events\PatientDemographics\RenderEvent as PatientDemographicsRenderEvent;
 use OpenEMR\Menu\MenuEvent;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
@@ -39,12 +41,46 @@ class Bootstrap
             [$this, 'onBeforePatientSave']
         );
         $this->eventDispatcher->addListener(MenuEvent::MENU_UPDATE, [$this, 'addMenu']);
+        $this->eventDispatcher->addListener(
+            PatientDemographicsRenderEvent::EVENT_SECTION_LIST_RENDER_BEFORE,
+            [$this, 'renderPdpaPatientLink']
+        );
     }
 
     public function onBeforePatientSave(BeforePatientCreatedEvent|BeforePatientUpdatedEvent $event): void
     {
         $data = $this->patientIdentityListener->normalizeAndValidate($event->getPatientData());
         $event->setPatientData($data);
+    }
+
+    /**
+     * Patient summary → PDPA consent panel link.
+     */
+    public function renderPdpaPatientLink(PatientDemographicsRenderEvent $event): void
+    {
+        $pid = (int) $event->getPid();
+        if ($pid < 1) {
+            return;
+        }
+        if (!AclMain::aclCheckCore('patients', 'demo')) {
+            return;
+        }
+
+        $webroot = (string) ($GLOBALS['webroot'] ?? '');
+        $url = $webroot
+            . '/interface/modules/custom_modules/oe-module-singapore/public/pdpa_patient.php?pid='
+            . rawurlencode((string) $pid);
+        ?>
+        <section class="card mb-2">
+            <div class="card-body py-2 d-flex align-items-center justify-content-between flex-wrap">
+                <span class="font-weight-bold"><?php echo xlt('PDPA'); ?></span>
+                <a class="btn btn-sm btn-outline-primary" href="<?php echo attr($url); ?>"
+                   onclick="top.restoreSession()">
+                    <?php echo xlt('Consent panel'); ?>
+                </a>
+            </div>
+        </section>
+        <?php
     }
 
     public function addMenu(MenuEvent $event): void
