@@ -48,6 +48,14 @@ $TOPCPR = empty($grparr['']['grp_columns']) ? 4 : $grparr['']['grp_columns'];
 
 $session = SessionWrapperFactory::getInstance()->getActiveSession();
 
+// Surface NRIC/identity errors from a failed create redirect (new_comprehensive_save.php).
+$sgPatientCreateError = $session->get('sg_patient_create_error');
+if ($sgPatientCreateError !== null && $sgPatientCreateError !== '') {
+    $session->remove('sg_patient_create_error');
+} else {
+    $sgPatientCreateError = '';
+}
+
 $fres = getLayoutRes($SHORT_FORM);
 ?>
 <!DOCTYPE html>
@@ -361,6 +369,13 @@ $constraints = LBF_Validation::generate_validate_constraints("DEM");
                 <h2><?php echo xlt('Search or Add Patient');?></h2>
             </div>
         </div>
+        <?php if ($sgPatientCreateError !== '') { ?>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="alert alert-danger" role="alert"><?php echo text((string) $sgPatientCreateError); ?></div>
+            </div>
+        </div>
+        <?php } ?>
         <div class="row">
             <div class="<?php echo $BS_COL_CLASS; ?>-12">
                 <div class="accordion" id="dem_according">

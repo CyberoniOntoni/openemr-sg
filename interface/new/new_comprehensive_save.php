@@ -76,7 +76,29 @@ while ($frow = sqlFetchArray($fres)) {
 
 // Use the global helper to use the PatientService to create a new patient
 // The result contains the pid, so use that to set the global session pid
-$pid = updatePatientData(null, $newdata['patient_data'], true);
+// Singapore NRIC/FIN validation (and unique-NRIC) can throw InvalidArgumentException
+// from module listeners — surface a user-facing alert and return to the form.
+try {
+    $pid = updatePatientData(null, $newdata['patient_data'], true);
+} catch (\InvalidArgumentException $e) {
+    $errMsg = $e->getMessage();
+    // Prefer generic wording only if empty; identity messages are intentional UX copy.
+    if ($errMsg === '') {
+        $errMsg = xl('Unable to save patient: invalid identity data.');
+    }
+    $session->set('sg_patient_create_error', $errMsg);
+    ?>
+<html>
+<body>
+<script>
+alert(<?php echo js_escape($errMsg); ?>);
+window.location = <?php echo js_escape($rootdir . '/new/new_comprehensive.php'); ?>;
+</script>
+</body>
+</html>
+    <?php
+    exit;
+}
 if (empty($pid)) {
     die("Internal error: setpid(" . text($pid) . ") failed!");
 }
