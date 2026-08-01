@@ -3,7 +3,7 @@
 /**
  * Singapore GP Clinic module event bootstrap.
  *
- * Registers patient-save and Admin → Singapore clinic menu listeners.
+ * Registers patient-save and Admin → Singapore clinic submenu listeners.
  *
  * @package   OpenEMR
  * @link      https://www.open-emr.org
@@ -50,20 +50,56 @@ class Bootstrap
     public function addMenu(MenuEvent $event): void
     {
         $menu = $event->getMenu();
+        $modulePublic = '/interface/modules/custom_modules/oe-module-singapore/public';
 
-        $menuItem = new \stdClass();
-        $menuItem->requirement = 0;
-        $menuItem->target = 'adm0';
-        $menuItem->menu_id = 'sgclinic0';
-        $menuItem->label = xlt('Singapore clinic');
-        $menuItem->url = '/interface/modules/custom_modules/oe-module-singapore/public/admin_settings.php';
-        $menuItem->children = [];
-        $menuItem->acl_req = ['admin', 'super'];
-        $menuItem->global_req = [];
+        // Nested Admin → Singapore clinic (children; same pattern as oe-module-weno).
+        $parent = new \stdClass();
+        $parent->requirement = 0;
+        $parent->target = 'adm0';
+        $parent->menu_id = 'sgclinic0';
+        $parent->label = xlt('Singapore clinic');
+        $parent->icon = 'fa-caret-right';
+        $parent->children = [];
+        $parent->acl_req = ['admin', 'super'];
+        $parent->global_req = [];
+
+        $clinicSettings = new \stdClass();
+        $clinicSettings->requirement = 0;
+        $clinicSettings->target = 'adm0';
+        $clinicSettings->menu_id = 'sgclinic_settings0';
+        $clinicSettings->label = xlt('Clinic settings');
+        $clinicSettings->url = $modulePublic . '/admin_settings.php';
+        $clinicSettings->children = [];
+        $clinicSettings->acl_req = ['admin', 'super'];
+        $clinicSettings->global_req = [];
+
+        $pdpaPolicy = new \stdClass();
+        $pdpaPolicy->requirement = 0;
+        $pdpaPolicy->target = 'adm0';
+        $pdpaPolicy->menu_id = 'sgpdpa_policy0';
+        $pdpaPolicy->label = xlt('PDPA policy');
+        $pdpaPolicy->url = $modulePublic . '/pdpa_policy.php';
+        $pdpaPolicy->children = [];
+        $pdpaPolicy->acl_req = ['admin', 'super'];
+        $pdpaPolicy->global_req = [];
+
+        $pdpaSettings = new \stdClass();
+        $pdpaSettings->requirement = 0;
+        $pdpaSettings->target = 'adm0';
+        $pdpaSettings->menu_id = 'sgpdpa_settings0';
+        $pdpaSettings->label = xlt('PDPA settings');
+        $pdpaSettings->url = $modulePublic . '/pdpa_settings.php';
+        $pdpaSettings->children = [];
+        $pdpaSettings->acl_req = ['admin', 'super'];
+        $pdpaSettings->global_req = [];
+
+        $parent->children[] = $clinicSettings;
+        $parent->children[] = $pdpaPolicy;
+        $parent->children[] = $pdpaSettings;
 
         foreach ($menu as $item) {
             if (($item->menu_id ?? '') === 'admimg' || ($item->label ?? '') === 'Admin') {
-                $item->children[] = $menuItem;
+                $item->children[] = $parent;
                 break;
             }
         }
