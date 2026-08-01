@@ -284,8 +284,16 @@ $session = SessionWrapperFactory::getInstance()->getActiveSession();
             "lengthMenu": [10, 25, 50, 100],
             "pageLength": <?php echo empty(OEGlobalsBag::getInstance()->get('gbl_pt_list_page_size')) ? '10' : OEGlobalsBag::getInstance()->get('gbl_pt_list_page_size'); ?>,
             <?php // Bring in the translations ?>
-            <?php $translationsDatatablesOverride = ['search' => (xla('Search all columns') . ':')]; ?>
-            <?php $translationsDatatablesOverride = ['processing' => $loading]; ?>
+            <?php
+            // OpenEMR-SG: finder search supports NRIC/FIN and phone via PatientSearch
+            $sgSearchLabel = class_exists(\OpenEMR\Singapore\Search\PatientSearch::class)
+                ? xla('Name, NRIC/FIN, or phone')
+                : xla('Search all columns');
+            $translationsDatatablesOverride = [
+                'search' => $sgSearchLabel . ':',
+                'processing' => $loading,
+            ];
+            ?>
             <?php require(OEGlobalsBag::getInstance()->getSrcDir() . '/js/xl/datatables-net.js.php'); ?>
         });
 

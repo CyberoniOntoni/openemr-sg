@@ -165,6 +165,21 @@ if (isset($_GET['sSearch']) && $_GET['sSearch'] !== "") {
     if ($where) {
         $where .= ")";
     }
+
+    // OpenEMR-SG: OR NRIC/phone/name classification into global search.
+    // Custom/ACL filters are still ANDed later via $customWhere.
+    if (class_exists(\OpenEMR\Singapore\Search\PatientSearch::class)) {
+        $sg = \OpenEMR\Singapore\Search\PatientSearch::buildWhere($sSearch);
+        if ($sg['where'] !== '') {
+            if ($where !== '') {
+                $where = " ( $where OR ( {$sg['where']} ) ) ";
+                $srch_bind = array_merge($srch_bind, $sg['binds']);
+            } else {
+                $where = " ( {$sg['where']} ) ";
+                $srch_bind = $sg['binds'];
+            }
+        }
+    }
 }
 
 // Column-specific filtering.
