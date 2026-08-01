@@ -595,6 +595,49 @@ if ($editRow !== null) {
                     </button>
                 </form>
 
+                <?php
+                $exportPid = $editRow['pid'] !== null && $editRow['pid'] !== ''
+                    ? (int) $editRow['pid']
+                    : 0;
+                $exportVerified = (int) ($editRow['identity_verified'] ?? 0) === 1;
+                $linkedExportId = $editRow['export_id'] !== null && $editRow['export_id'] !== ''
+                    ? (int) $editRow['export_id']
+                    : 0;
+                if ($exportPid > 0) {
+                    ?>
+                    <div class="card card-body mb-4">
+                        <h5 class="mb-2"><?php echo xlt('Data export'); ?></h5>
+                        <?php if ($linkedExportId > 0) { ?>
+                            <p class="mb-2">
+                                <?php echo xlt('Linked export ID'); ?>:
+                                <strong><?php echo text((string) $linkedExportId); ?></strong>
+                                —
+                                <a href="pdpa_export.php?action=download&amp;export_id=<?php echo attr_url(
+                                    (string) $linkedExportId
+                                ); ?>"
+                                   onclick="top.restoreSession()">
+                                    <?php echo xlt('Download'); ?>
+                                </a>
+                            </p>
+                        <?php } ?>
+                        <?php if ($exportVerified) { ?>
+                            <a class="btn btn-outline-primary btn-sm"
+                               href="pdpa_export.php?pid=<?php echo attr_url((string) $exportPid); ?>&amp;request_id=<?php
+                                    echo attr_url((string) $editId);
+                               ?>"
+                               onclick="top.restoreSession()">
+                                <?php echo xlt('Generate / manage export package'); ?>
+                            </a>
+                        <?php } else { ?>
+                            <p class="text-muted mb-0">
+                                <?php echo xlt('Verify identity before generating an export package for this request.'); ?>
+                            </p>
+                        <?php } ?>
+                    </div>
+                    <?php
+                }
+                ?>
+
                 <h5><?php echo xlt('Status history'); ?></h5>
                 <?php if ($statusLog === []) { ?>
                     <p class="text-muted"><?php echo xlt('No status history.'); ?></p>

@@ -143,10 +143,24 @@ class Bootstrap
         ];
         $pdpaRequests->global_req = [];
 
+        $pdpaExport = new \stdClass();
+        $pdpaExport->requirement = 0;
+        $pdpaExport->target = 'adm0';
+        $pdpaExport->menu_id = 'sgpdpa_export0';
+        $pdpaExport->label = xlt('PDPA export');
+        $pdpaExport->url = $modulePublic . '/pdpa_export.php';
+        $pdpaExport->children = [];
+        $pdpaExport->acl_req = [
+            ['patients', 'med'],
+            ['admin', 'super'],
+        ];
+        $pdpaExport->global_req = [];
+
         $parent->children[] = $clinicSettings;
         $parent->children[] = $pdpaPolicy;
         $parent->children[] = $pdpaSettings;
         $parent->children[] = $pdpaRequests;
+        $parent->children[] = $pdpaExport;
 
         foreach ($menu as $item) {
             if (($item->menu_id ?? '') === 'admimg' || ($item->label ?? '') === 'Admin') {
