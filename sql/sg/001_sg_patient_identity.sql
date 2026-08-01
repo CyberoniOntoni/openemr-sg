@@ -42,3 +42,46 @@ SELECT * FROM (
   SELECT 'sg_id_type' AS list_id, 'OTHER' AS option_id, 'Other' AS title, 40 AS seq, 0 AS is_default, 0 AS option_value, '' AS mapping, '' AS notes, '' AS codes, 0 AS toggle_setting_1, 0 AS toggle_setting_2, 1 AS activity, '' AS subtype, 1 AS edit_options, NOW() AS timestamp
 ) AS tmp
 WHERE NOT EXISTS (SELECT 1 FROM `list_options` WHERE `list_id` = 'sg_id_type' AND `option_id` = 'OTHER');
+
+-- DEM layout fields (Who group = group_id '1'): SG ID type + number for demographics UI.
+-- seq placed after drivers_license (150). Idempotent via NOT EXISTS on form_id+field_id.
+-- data_type 1 = list, 2 = text; source F = Form/Demographics field on patient_data.
+INSERT INTO `layout_options` (
+  `form_id`, `field_id`, `group_id`, `title`, `seq`, `data_type`, `uor`, `fld_length`, `max_length`,
+  `list_id`, `titlecols`, `datacols`, `default_value`, `edit_options`, `description`, `fld_rows`,
+  `list_backup_id`, `source`, `conditions`, `validation`, `codes`
+)
+SELECT
+  'DEM', 'sg_id_type', '1', 'SG ID Type', 152, 1, 1, 0, 0,
+  'sg_id_type', 1, 1, 'NRIC', '', 'Singapore ID type (NRIC, FIN, Passport, Other)', 0,
+  '', 'F', '', '', ''
+FROM DUAL WHERE NOT EXISTS (
+  SELECT 1 FROM `layout_options` WHERE `form_id` = 'DEM' AND `field_id` = 'sg_id_type'
+);
+
+INSERT INTO `layout_options` (
+  `form_id`, `field_id`, `group_id`, `title`, `seq`, `data_type`, `uor`, `fld_length`, `max_length`,
+  `list_id`, `titlecols`, `datacols`, `default_value`, `edit_options`, `description`, `fld_rows`,
+  `list_backup_id`, `source`, `conditions`, `validation`, `codes`
+)
+SELECT
+  'DEM', 'sg_id_number', '1', 'SG ID Number', 154, 2, 1, 12, 32,
+  '', 1, 1, '', '', 'NRIC/FIN or other national ID number', 0,
+  '', 'F', '', '', ''
+FROM DUAL WHERE NOT EXISTS (
+  SELECT 1 FROM `layout_options` WHERE `form_id` = 'DEM' AND `field_id` = 'sg_id_number'
+);
+
+-- Optional override reason (shown so staff can bypass checksum with audit text).
+INSERT INTO `layout_options` (
+  `form_id`, `field_id`, `group_id`, `title`, `seq`, `data_type`, `uor`, `fld_length`, `max_length`,
+  `list_id`, `titlecols`, `datacols`, `default_value`, `edit_options`, `description`, `fld_rows`,
+  `list_backup_id`, `source`, `conditions`, `validation`, `codes`
+)
+SELECT
+  'DEM', 'sg_id_override_reason', '1', 'SG ID Override Reason', 156, 2, 1, 40, 255,
+  '', 1, 3, '', '', 'Required only when saving an invalid NRIC/FIN (audit reason)', 0,
+  '', 'F', '', '', ''
+FROM DUAL WHERE NOT EXISTS (
+  SELECT 1 FROM `layout_options` WHERE `form_id` = 'DEM' AND `field_id` = 'sg_id_override_reason'
+);

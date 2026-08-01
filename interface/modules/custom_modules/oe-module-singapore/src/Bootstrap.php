@@ -21,8 +21,11 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 class Bootstrap
 {
+    private readonly PatientIdentityListener $patientIdentityListener;
+
     public function __construct(private readonly EventDispatcherInterface $eventDispatcher)
     {
+        $this->patientIdentityListener = new PatientIdentityListener();
     }
 
     public function subscribeToEvents(): void
@@ -40,7 +43,8 @@ class Bootstrap
 
     public function onBeforePatientSave(BeforePatientCreatedEvent|BeforePatientUpdatedEvent $event): void
     {
-        // filled in Task 9
+        $data = $this->patientIdentityListener->normalizeAndValidate($event->getPatientData());
+        $event->setPatientData($data);
     }
 
     public function addMenu(MenuEvent $event): void
