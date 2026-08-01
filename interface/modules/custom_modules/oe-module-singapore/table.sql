@@ -4,6 +4,7 @@
 --   sql/sg/002_sg_billing_config_receipts.sql
 --   sql/sg/003_sg_lists_fee_items.sql
 --   sql/sg/004_sg_indexes_search.sql
+--   sql/sg/010_pdpa_policy_consent.sql
 --
 -- After SQL: optionally call OpenEMR\Singapore\Setup\Defaults::applyGlobals()
 -- for SGD-related Admin → Globals (currency symbol, decimals, Asia/Singapore).
