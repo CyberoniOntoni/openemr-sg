@@ -1,7 +1,7 @@
 # OpenEMR-SG Phase 3 Design: Singapore GP Scheme Claims (CHAS / MediSave / related)
 
 **Date:** 2026-08-02  
-**Status:** Reviewed (design consensus; awaiting product approval)  
+**Status:** Approved (product 2026-08-02)  
 **Author:** (to be assigned)  
 **Product:** [CyberoniOntoni/openemr-sg](https://github.com/CyberoniOntoni/openemr-sg)  
 **Depends on:** Phase 1 cash clinic (`docs/superpowers/specs/2026-08-01-openemr-sg-phase1-design.md`); Phase 2 PDPA tooling (`docs/superpowers/specs/2026-08-01-openemr-sg-phase2-pdpa-design.md`)  
@@ -1332,8 +1332,8 @@ Incremental; each PR independently reviewable. Tag `8.2.0-sg.3` does **not** req
 
 ## Approval
 
-- Architecture & 3.0 scope slice: **pending user review** (revised post design review)
-- Data model + settlement + recon: **pending user review**
-- PR plan: **pending user review**
+- Architecture & 3.0 scope slice: **approved** (revised post design review)
+- Data model + settlement + recon: **approved**
+- PR plan: **approved**
 
 **Next step after approval:** implementation plan and branch `sg/phase-3-claims`, starting with PR 1–2.

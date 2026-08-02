@@ -13,6 +13,11 @@
 --   sql/sg/012_pdpa_export_retention.sql
 --   sql/sg/013_pdpa_breach.sql
 --
+-- Phase 3 (scheme claims CHAS-first) — apply after 013:
+--   sql/sg/020_sg_claims_core.sql
+--   sql/sg/021_sg_claims_lines_eligibility.sql
+--   sql/sg/022_sg_claims_settings_lists.sql
+--
 -- After SQL: optionally call OpenEMR\Singapore\Setup\Defaults::applyGlobals()
 -- for SGD-related Admin → Globals (currency symbol, decimals, Asia/Singapore).
 -- Configure an active PDPA policy (Admin → Singapore clinic → PDPA policy)
