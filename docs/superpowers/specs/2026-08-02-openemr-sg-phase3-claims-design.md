@@ -1,11 +1,11 @@
 # OpenEMR-SG Phase 3 Design: Singapore GP Scheme Claims (CHAS / MediSave / related)
 
-**Date:** 2026-08-02  
-**Status:** Approved (product 2026-08-02)  
-**Author:** (to be assigned)  
-**Product:** [CyberoniOntoni/openemr-sg](https://github.com/CyberoniOntoni/openemr-sg)  
-**Depends on:** Phase 1 cash clinic (`docs/superpowers/specs/2026-08-01-openemr-sg-phase1-design.md`); Phase 2 PDPA tooling (`docs/superpowers/specs/2026-08-01-openemr-sg-phase2-pdpa-design.md`)  
-**Target market:** Singapore solo / small private GP clinic  
+**Date:** 2026-08-02
+**Status:** Approved (product 2026-08-02)
+**Author:** (to be assigned)
+**Product:** [CyberoniOntoni/openemr-sg](https://github.com/CyberoniOntoni/openemr-sg)
+**Depends on:** Phase 1 cash clinic (`docs/superpowers/specs/2026-08-01-openemr-sg-phase1-design.md`); Phase 2 PDPA tooling (`docs/superpowers/specs/2026-08-01-openemr-sg-phase2-pdpa-design.md`)
+**Target market:** Singapore solo / small private GP clinic
 **Base version:** OpenEMR **8.2.0** (`v8_2_0` / `rel-820`)
 
 ---
@@ -856,9 +856,9 @@ final class MoneySplit
 
 ### Bootstrap menu additions
 
-1. **SG Claims** (`sgclaims0`) as child of **Fees** `feeimg` (fallback top-level); children desk (`sgclaims_desk0`) + export (`sgclaims_export0`) — `acct/bill` ACL.  
-2. **Claim settings** (`sgclaims_settings0`) only under existing Admin → Singapore clinic (`admimg` / `sgclinic0`) — `admin/super`.  
-3. Patient demographics render: Claims link card (like PDPA).  
+1. **SG Claims** (`sgclaims0`) as child of **Fees** `feeimg` (fallback top-level); children desk (`sgclaims_desk0`) + export (`sgclaims_export0`) — `acct/bill` ACL.
+2. **Claim settings** (`sgclaims_settings0`) only under existing Admin → Singapore clinic (`admimg` / `sgclinic0`) — `admin/super`.
+3. Patient demographics render: Claims link card (like PDPA).
 4. Pages no-op or redirect if `claims_enabled=0`.
 
 ### Optional core hooks
@@ -1111,17 +1111,17 @@ Software **supports clinic administrative processes** for scheme-related billing
 
 ### Staged enablement
 
-1. Apply SQL `020`–`022` on staging.  
-2. Deploy code; menus appear per ACL.  
-3. Admin → Claim settings: verify CHAS rates vs current MOH table; note verified-as-of.  
-4. Train: estimate ≠ guarantee; **CHAS path uses claim settle not full cash_pay**; pack is re-entry worklist.  
-5. Pilot one week; run mini-smoke after claim_edit/desk land (after PR 5a).  
+1. Apply SQL `020`–`022` on staging.
+2. Deploy code; menus appear per ACL.
+3. Admin → Claim settings: verify CHAS rates vs current MOH table; note verified-as-of.
+4. Train: estimate ≠ guarantee; **CHAS path uses claim settle not full cash_pay**; pack is re-entry worklist.
+5. Pilot one week; run mini-smoke after claim_edit/desk land (after PR 5a).
 6. Tag after full smoke green (**PR 8 optional**).
 
 ### Rollback
 
-1. `claims_enabled = 0` (hide menus; block new claims).  
-2. Retain `sg_claim` / `sg_claim_pack` for audit.  
+1. `claims_enabled = 0` (hide menus; block new claims).
+2. Retain `sg_claim` / `sg_claim_pack` for audit.
 3. Cash path unaffected.
 
 ---
@@ -1141,15 +1141,15 @@ Software **supports clinic administrative processes** for scheme-related billing
 
 ### Smoke checklist (mandatory for tag)
 
-1. SQL 020–022; Claim settings; seq=1; rates verified-as-of visible.  
-2. Non-admin user with `acct/bill` sees **SG Claims** desk (not only admin).  
-3. Patient + consent → encounter → fee lines → CHAS draft (Blue acute) → finalize.  
-4. Settle full patient portion → receipt increments; claim linked.  
-5. Export pack **with or without** settle → download via claim_export; status exported; `sg_claim_pack` row.  
-6. Mark submitted → record partial then full scheme_received → partially_paid → paid.  
-7. Dual-bill: full cash_pay warning when open claim; second claim same encounter blocked.  
-8. Void draft; paid claim not editable.  
-9. MediSave **not** creatable in UI.  
+1. SQL 020–022; Claim settings; seq=1; rates verified-as-of visible.
+2. Non-admin user with `acct/bill` sees **SG Claims** desk (not only admin).
+3. Patient + consent → encounter → fee lines → CHAS draft (Blue acute) → finalize.
+4. Settle full patient portion → receipt increments; claim linked.
+5. Export pack **with or without** settle → download via claim_export; status exported; `sg_claim_pack` row.
+6. Mark submitted → record partial then full scheme_received → partially_paid → paid.
+7. Dual-bill: full cash_pay warning when open claim; second claim same encounter blocked.
+8. Void draft; paid claim not editable.
+9. MediSave **not** creatable in UI.
 10. `claims_enabled=0` blocks new claims.
 
 ### Non-tests
@@ -1202,16 +1202,16 @@ Software **supports clinic administrative processes** for scheme-related billing
 
 ## Implementation order (engineering)
 
-1. SQL `020`–`022` (including pack table, recon columns, generated unique, full rate matrix with correct MG/PG chronic_simple, settings)  
-2. Pure domain + tests (`MoneySplit`, status, number, estimator full matrix, DualBillingGuard) + **Gateway interface + NullClaimGateway** (no network)  
-3. ClaimRepository + ClaimService (CRUD, finalize+consent, void, recon, `clearPatientSettlement`, adminReopen)  
-4. SettlementService + transaction strategy + DualBillingGuard wiring  
-5a. claim_edit + Bootstrap **SG Claims under Fees `feeimg`** (smokeable)  
-5b. claim_desk filters/badges/bulk  
-6. ClaimPackBuilder + claim_export + `sg_claim_pack`  
-7. claim_settings UI + patient demographics Claims card (**gateway already in step 2**)  
-8. cash_pay claim_id + PDPA export section (**optional for tag**)  
-9. README + full smoke; tag `8.2.0-sg.3`  
+1. SQL `020`–`022` (including pack table, recon columns, generated unique, full rate matrix with correct MG/PG chronic_simple, settings)
+2. Pure domain + tests (`MoneySplit`, status, number, estimator full matrix, DualBillingGuard) + **Gateway interface + NullClaimGateway** (no network)
+3. ClaimRepository + ClaimService (CRUD, finalize+consent, void, recon, `clearPatientSettlement`, adminReopen)
+4. SettlementService + transaction strategy + DualBillingGuard wiring
+5a. claim_edit + Bootstrap **SG Claims under Fees `feeimg`** (smokeable)
+5b. claim_desk filters/badges/bulk
+6. ClaimPackBuilder + claim_export + `sg_claim_pack`
+7. claim_settings UI + patient demographics Claims card (**gateway already in step 2**)
+8. cash_pay claim_id + PDPA export section (**optional for tag**)
+9. README + full smoke; tag `8.2.0-sg.3`
 
 After **5a**: run mini-smoke (create → finalize → settle) before 6–9.
 

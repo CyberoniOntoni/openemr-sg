@@ -77,8 +77,8 @@ Follow design PR plan: desk, export pack, settings, optional cash_pay/PDPA, docs
 
 ## Done when
 
-1. SQL 020–022 applied cleanly  
-2. Isolated Claims tests pass  
-3. Phase 3 smoke checklist green on sandbox  
-4. README-SG Phase 3 enablement documented  
-5. Tag `8.2.0-sg.3` after smoke  
+1. SQL 020–022 applied cleanly
+2. Isolated Claims tests pass
+3. Phase 3 smoke checklist green on sandbox
+4. README-SG Phase 3 enablement documented
+5. Tag `8.2.0-sg.3` after smoke
